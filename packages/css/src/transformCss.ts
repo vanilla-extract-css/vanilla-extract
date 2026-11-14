@@ -27,6 +27,7 @@ const DECLARATION = '__DECLARATION';
 
 const UNITLESS: Record<string, boolean> = {
   animationIterationCount: true,
+  aspectRatio: true,
   borderImage: true,
   borderImageOutset: true,
   borderImageSlice: true,
@@ -39,6 +40,7 @@ const UNITLESS: Record<string, boolean> = {
   flex: true,
   flexGrow: true,
   flexShrink: true,
+  fontSizeAdjust: true,
   fontWeight: true,
   gridArea: true,
   gridColumn: true,
