@@ -22,6 +22,10 @@ const PLUGIN_NAMESPACE = 'vite-plugin-vanilla-extract';
 const virtualExtCss = '.vanilla.css';
 
 const isVirtualId = (id: string) => id.endsWith(virtualExtCss);
+const virtualIdHookFilter = { id: /\.vanilla\.css(?:\?|$)/ };
+const cssFileHookFilter = {
+  id: /\.css\.(?:js|cjs|mjs|jsx|ts|tsx)(?:\?|$)/,
+};
 const fileIdToVirtualId = (id: string) => `${id}${virtualExtCss}`;
 const virtualIdToFileId = (virtualId: string) =>
   virtualId.slice(0, -virtualExtCss.length);
@@ -246,6 +250,7 @@ export function vanillaExtractPlugin({
       },
       config(_userConfig, _configEnv) {
         configEnv = _configEnv;
+
         return {
           ssr: {
             external: [
@@ -275,72 +280,75 @@ export function vanillaExtractPlugin({
       closeWatcher() {
         return compiler?.close();
       },
-      async transform(code, id, options) {
-        const [validId] = id.split('?');
+      transform: {
+        filter: cssFileHookFilter,
+        async handler(code, id, options) {
+          const [validId] = id.split('?');
 
-        if (!cssFileFilter.test(validId)) {
-          return null;
-        }
+          if (!cssFileFilter.test(validId)) {
+            return null;
+          }
 
-        const identOption = getIdentOption();
-        const normalizedId = normalizePath(validId);
+          const identOption = getIdentOption();
+          const normalizedId = normalizePath(validId);
 
-        if (unstable_mode === 'transform') {
+          if (unstable_mode === 'transform') {
+            transformedModules.add(normalizedId);
+
+            return transform({
+              source: code,
+              filePath: normalizedId,
+              rootPath: config.root,
+              packageName,
+              identOption,
+            });
+          }
+
+          // `transform` can run before `buildStart` has finished creating the
+          // compiler (e.g. when another plugin emits an additional entry whose
+          // module graph is transformed concurrently). Await the memoized
+          // initialization rather than bailing, which would leave this `.css.ts`
+          // untransformed. `ensureCompiler` is memoized, so this is a no-op once
+          // the compiler exists.
+          await ensureCompiler();
+
+          if (!compiler) {
+            return null;
+          }
+
+          const absoluteId = getAbsoluteId({
+            filePath: validId,
+            root: config.root,
+          });
+
+          const { source, watchFiles } = await compiler.processVanillaFile(
+            absoluteId,
+            { outputCss: true },
+          );
+
           transformedModules.add(normalizedId);
 
-          return transform({
-            source: code,
-            filePath: normalizedId,
-            rootPath: config.root,
-            packageName,
-            identOption,
-          });
-        }
+          const result: TransformResult = {
+            code: source,
+            map: { mappings: '' },
+          };
 
-        // `transform` can run before `buildStart` has finished creating the
-        // compiler (e.g. when another plugin emits an additional entry whose
-        // module graph is transformed concurrently). Await the memoized
-        // initialization rather than bailing, which would leave this `.css.ts`
-        // untransformed. `ensureCompiler` is memoized, so this is a no-op once
-        // the compiler exists.
-        await ensureCompiler();
-
-        if (!compiler) {
-          return null;
-        }
-
-        const absoluteId = getAbsoluteId({
-          filePath: validId,
-          root: config.root,
-        });
-
-        const { source, watchFiles } = await compiler.processVanillaFile(
-          absoluteId,
-          { outputCss: true },
-        );
-
-        transformedModules.add(normalizedId);
-
-        const result: TransformResult = {
-          code: source,
-          map: { mappings: '' },
-        };
-
-        // We don't need to watch files or invalidate modules in build mode or during SSR
-        if (isBuild || options?.ssr) {
-          return result;
-        }
-
-        for (const file of watchFiles) {
-          if (
-            !file.includes('node_modules') &&
-            normalizePath(file) !== absoluteId
-          ) {
-            this.addWatchFile(file);
+          // We don't need to watch files or invalidate modules in build mode or during SSR
+          if (isBuild || options?.ssr) {
+            return result;
           }
-        }
 
-        return result;
+          for (const file of watchFiles) {
+            if (
+              !file.includes('node_modules') &&
+              normalizePath(file) !== absoluteId
+            ) {
+              this.addWatchFile(file);
+            }
+          }
+
+          return result;
+        },
       },
       // The compiler's module graph is always a subset of the consuming Vite dev server's module
       // graph, so this early exit will be hit for any modules that aren't related to VE modules.
@@ -364,38 +372,44 @@ export function vanillaExtractPlugin({
           timestamp,
         });
       },
-      async resolveId(source) {
-        const [validId, query] = source.split('?');
+      resolveId: {
+        filter: virtualIdHookFilter,
+        async handler(source) {
+          const [validId, query] = source.split('?');
 
-        if (!isVirtualId(validId)) return;
+          if (!isVirtualId(validId)) return;
 
-        const absoluteId = getAbsoluteId({
-          filePath: validId,
-          root: config.root,
-        });
+          const absoluteId = getAbsoluteId({
+            filePath: validId,
+            root: config.root,
+          });
 
-        const css = await ensureCssForVirtualId(absoluteId);
+          const css = await ensureCssForVirtualId(absoluteId);
 
-        if (css) {
-          // Keep the original query string for HMR.
-          return absoluteId + (query ? `?${query}` : '');
-        }
+          if (css) {
+            // Keep the original query string for HMR.
+            return absoluteId + (query ? `?${query}` : '');
+          }
+        },
       },
-      async load(id) {
-        const [validId] = id.split('?');
+      load: {
+        filter: virtualIdHookFilter,
+        async handler(id) {
+          const [validId] = id.split('?');
 
-        if (!isVirtualId(validId)) return;
+          if (!isVirtualId(validId)) return;
 
-        const absoluteId = getAbsoluteId({
-          filePath: validId,
-          root: config.root,
-        });
+          const absoluteId = getAbsoluteId({
+            filePath: validId,
+            root: config.root,
+          });
 
-        const css = await ensureCssForVirtualId(absoluteId);
+          const css = await ensureCssForVirtualId(absoluteId);
 
-        if (css) {
-          return css;
-        }
+          if (css) {
+            return css;
+          }
+        },
       },
     },
   ];
