@@ -199,12 +199,10 @@ export function vanillaExtractPlugin({
 
     const fileId = virtualIdToFileId(absoluteVirtualId);
 
-    try {
-      return compiler.getCssForFile(fileId).css;
-    } catch {
-      // Not in cache yet for this compiler lifetime
-    }
-
+    // Always process first (cheap: the compiler short-circuits on its own
+    // invalidation timestamp check) so we never serve stale CSS. Reading the
+    // cache first returns stale CSS in SSR, where `addWatchFile` isn't used
+    // and nothing else refreshes the stored CSS after a dependency changes.
     await compiler.processVanillaFile(fileId, { outputCss: true });
 
     try {
