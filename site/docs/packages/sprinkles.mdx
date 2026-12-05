@@ -352,6 +352,45 @@ const responsiveProperties = defineProperties({
 });
 ```
 
+#### Overlapping conditions
+
+For a given property, Sprinkles generates styles in value order, then in condition order for each value. When two matching selectors have equal specificity and the same cascade priority, the later CSS rule wins.
+
+```ts compiled
+// sprinkles.css.ts
+import {
+  createSprinkles,
+  defineProperties
+} from '@vanilla-extract/sprinkles';
+
+const properties = defineProperties({
+  conditions: {
+    hovered: { selector: '&[data-hovered]' },
+    pressed: { selector: '&[data-pressed]' }
+  },
+  defaultCondition: false,
+  properties: {
+    backgroundColor: {
+      soft: 'lavender',
+      strong: 'rebeccapurple'
+    }
+  }
+});
+
+const sprinkles = createSprinkles(properties);
+
+export const button = sprinkles({
+  backgroundColor: {
+    hovered: 'strong',
+    pressed: 'soft'
+  }
+});
+```
+
+If both data attributes are present, the `strong` hover rule wins because it comes after the `soft` pressed rule in the generated CSS. Reordering the keys in the `sprinkles` call or the class names in HTML does not change that order.
+
+If pressed needs to win regardless of token order, use regular [style](/documentation/api/style/) selectors with the pressed rule after the hover rule.
+
 ### shorthands
 
 Maps custom shorthand properties to multiple underlying CSS properties. This is useful for mapping values like `padding`/`paddingX`/`paddingY` to their underlying longhand values.
