@@ -7,9 +7,10 @@ packages/**/README.md
 !packages/compiler/README.md
 test-results
 .parcel-cache
-
 .pnp.*
 .next
 .DS_Store
 .idea
+.claude
+site/.astro
 next-env.d.ts
