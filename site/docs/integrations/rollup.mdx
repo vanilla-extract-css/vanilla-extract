@@ -77,6 +77,7 @@ Different formatting of identifiers (e.g. class names, keyframes, CSS Vars, etc)
 - A custom identifier function takes an object parameter with properties `hash`, `filePath`, `debugId`, and `packageName`, and returns a customized identifier. e.g.
 
 ```ts
+// rollup.config.js
 vanillaExtractPlugin({
   identifiers: ({ hash }) => `prefix_${hash}`
 });
@@ -86,9 +87,21 @@ Each integration will set a default value based on the configuration options pas
 
 ### unstable_injectFilescopes
 
-When set to `true`, injects filescopes into Vanilla Extract modules instead of generating CSS.
+When set to `true`, the plugin does not generate any CSS.
+Instead, `.css.ts` files are compiled to JavaScript modules that still call vanilla-extract APIs such as `style`, with a file scope added so that class names stay stable.
+The consuming application's vanilla-extract integration then generates the CSS when it builds your library.
 Defaults to `false`.
-This is useful for utility or component libraries that prefer their consumers to process Vanilla Extract files instead of bundling CSS.
+
+This is useful for utility or component libraries whose consumers all use vanilla-extract.
+Compared to shipping pre-built CSS, consumers:
+
+- Only get CSS for the parts of your library they import
+- Can compose your library's styles in their own `.css.ts` files just like their own styles, including style composition optimizations
+- Don't need to import any CSS from your library separately
+
+The trade-off is that every consumer must process your library with vanilla-extract.
+Depending on the consumer's bundler, this may require extra configuration, e.g. Next.js applications need to add your library to [`transpilePackages`](/documentation/integrations/next/#transpiling-vanilla-extract-dependent-libraries).
+Keep `@vanilla-extract/css` external and list it as a dependency or peer dependency of your library, so that your library and the consumer share the same instance.
 
 Note that this flag only works with `preserveModules: true`.
 
@@ -105,6 +118,7 @@ Extract all generated `.css` into one bundle.
 This also removes side effect `import '*.css'` statements.
 
 ```ts
+// rollup.config.js
 vanillaExtractPlugin({
   extract: {
     name: 'bundle.css',
@@ -116,9 +130,41 @@ vanillaExtractPlugin({
 - `name`: Default `'bundle.css'`. Name the bundled CSS. [`output.assetFilenames`](https://rollupjs.org/configuration-options/#output-assetfilenames) can affect this.
 - `sourcemap`: Default `false`. Set to `true` to also output `.css.map` file.
 
-Without setting this option or otherwise configuring rollup to rename output files, the plugin will emit CSS in files such as `Button.css.ts.vanilla.css`.
-If a consuming application also processes `.css.ts` files with vanilla-extract, its bundler filter can match those already-built CSS files a second time and fail with an error like:
+Without this option, the plugin emits a CSS file per `.css.ts` file (e.g. `Button.css.ts.vanilla.css`) and keeps side effect imports of those files in the built JavaScript.
+
+This can cause problems when an application that also uses vanilla-extract imports your library from its own `.css.ts` files, e.g. to use exported theme variables.
+Evaluating those files involves bundling your library's code, and depending on the application's vanilla-extract integration, the imports of the built CSS files can fail with errors like:
 
 ```
 Cannot import ".../Button.css.ts.vanilla.css" into a JavaScript file without an output path configured
+```
+
+```
+CodeGenerationError: No template for dependency: CssDependency
+```
+
+This affects applications using the esbuild, Rollup or webpack (including Next.js with webpack) integrations, or the Parcel transformer.
+Applications using Vite or Next.js with Turbopack are not affected.
+Renaming the emitted CSS files does not avoid these errors.
+
+If your library exports values intended for use in other `.css.ts` files, there are two ways to avoid this:
+
+- If all of your consumers use vanilla-extract, consider [`unstable_injectFilescopes`](#unstable_injectfilescopes), so consumers generate your library's CSS themselves
+- Otherwise, enable `extract`
+
+Because `extract` removes the side effect CSS imports, consumers need to import the bundled CSS themselves, so consider exposing it in your `package.json`:
+
+```json
+// package.json
+{
+  "exports": {
+    ".": "./dist/index.js",
+    "./bundle.css": "./dist/bundle.css"
+  }
+}
+```
+
+```ts
+// app.ts
+import 'your-library/bundle.css';
 ```
