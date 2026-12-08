@@ -1,5 +1,7 @@
+import net from 'net';
 import path from 'path';
-import { afterAll, describe, expect, test } from 'vitest';
+import { createLogger } from 'vite';
+import { afterAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { createCompiler } from '@vanilla-extract/compiler';
 import { normalizePath } from '@vanilla-extract/integration';
 import tsconfigPaths from 'vite-tsconfig-paths';
@@ -889,5 +891,33 @@ describe('compiler', () => {
     expect(sprinklesCss).toContain('padding: 16px');
 
     await compiler.close();
+  });
+
+  test('should not open a WebSocket server when the parent server is in middleware mode', async () => {
+    const viteDefaultWsPort = 24678;
+    const portBlocker = net.createServer();
+    await new Promise<void>((resolve) => {
+      // The port already being in use also counts as blocked
+      portBlocker.once('error', () => resolve());
+      portBlocker.listen(viteDefaultWsPort, () => resolve());
+    });
+    onTestFinished(() => {
+      portBlocker.close();
+    });
+
+    const customLogger = createLogger('silent');
+    const logError = vi.spyOn(customLogger, 'error');
+
+    const compiler = createCompiler({
+      root: __dirname,
+      viteConfig: { customLogger, server: { middlewareMode: true } },
+    });
+    onTestFinished(() => compiler.close());
+
+    await compiler.processVanillaFile(
+      path.join(__dirname, 'fixtures/class-composition/styles.css.ts'),
+    );
+
+    expect(logError).not.toHaveBeenCalled();
   });
 });
