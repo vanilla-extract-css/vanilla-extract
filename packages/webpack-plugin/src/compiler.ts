@@ -1,5 +1,5 @@
+import type { Asset } from 'webpack';
 import type { LoaderContext } from './types';
-import createCompat from './compat';
 
 // Webpack exposes the `Externals` type which is a union of several types.
 // We likely intended to only accept a subset of these, but chose to use `any`.
@@ -10,6 +10,7 @@ type Externals = any;
 
 interface CompilationResult {
   source: string;
+  moduleAssets: Array<Asset>;
   fileDependencies: Array<string>;
   contextDependencies: Array<string>;
 }
@@ -34,8 +35,15 @@ export class ChildCompiler {
     source: string;
     dependencies: string[];
   }> {
-    const { source, fileDependencies, contextDependencies } =
+    const { source, moduleAssets, fileDependencies, contextDependencies } =
       await compileVanillaSource(loader, this.externals);
+
+    // Emitting through the loader attaches these assets to the parent module, so
+    // they are restored alongside it from webpack's persistent cache
+    // https://github.com/vanilla-extract-css/vanilla-extract/issues/1123
+    moduleAssets.forEach(({ name, source, info }) => {
+      loader.emitFile(name, source.buffer(), undefined, info);
+    });
 
     // Set loader dependencies to dependencies of the child compiler
     fileDependencies.forEach((dep) => {
@@ -70,16 +78,21 @@ const templateStringRegexp = /\[([\w:]+)\]/g;
 export const escapeWebpackTemplateString = (s: string): string =>
   s.replaceAll(templateStringRegexp, '[\\$1\\]');
 
+// The child compiler inherits the parent's React Refresh transforms, but not the
+// browser runtime that defines the functions they call. Next.js calls bare
+// `$RefreshReg$`/`$RefreshSig$`, while @pmmmwh/react-refresh-webpack-plugin
+// rewrites them to `__webpack_require__.$Refresh$`.
+// https://github.com/vanilla-extract-css/vanilla-extract/issues/1043
+const reactRefreshGlobalStubs = [
+  'var $RefreshReg$ = function () {};',
+  'var $RefreshSig$ = function () { return function (type) { return type; }; };',
+].join('\n');
+
 function compileVanillaSource(
   loader: LoaderContext,
   externals: Externals | undefined,
 ): Promise<CompilationResult> {
   return new Promise((resolve, reject) => {
-    const isWebpack5 = Boolean(
-      loader._compiler.webpack && loader._compiler.webpack.version,
-    );
-    const compat = createCompat(isWebpack5);
-
     // Escape webpack template strings and Next.js dynamic routes in output files so they don't get replaced
     // Non-standard escape syntax, see https://webpack.js.org/configuration/output/#template-strings
     // and https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes
@@ -95,41 +108,39 @@ function compileVanillaSource(
       [],
     );
 
-    const NodeTemplatePlugin = compat.getNodeTemplatePlugin(loader._compiler);
-    const NodeTargetPlugin = compat.getNodeTargetPlugin(loader._compiler);
-    const LimitChunkCountPlugin = compat.getLimitChunkCountPlugin(
-      loader._compiler,
-    );
-    const ExternalsPlugin = compat.getExternalsPlugin(loader._compiler);
+    const {
+      node: { NodeTemplatePlugin, NodeTargetPlugin },
+      optimize: { LimitChunkCountPlugin },
+      ExternalsPlugin,
+      EntryOptionPlugin,
+      library: { EnableLibraryPlugin },
+      RuntimeModule,
+      RuntimeGlobals,
+    } = loader._compiler.webpack;
+
+    class ReactRefreshStubRuntimeModule extends RuntimeModule {
+      constructor() {
+        super('react refresh stub', RuntimeModule.STAGE_BASIC);
+      }
+
+      generate() {
+        return `${RuntimeGlobals.require}.$Refresh$ = { register: function () {}, signature: function () { return function (type) { return type; }; } };`;
+      }
+    }
 
     new NodeTemplatePlugin().apply(childCompiler);
     new NodeTargetPlugin().apply(childCompiler);
 
-    if (compat.isWebpack5) {
-      const {
-        EntryOptionPlugin,
-        library: { EnableLibraryPlugin },
-      } = loader._compiler.webpack;
+    new EnableLibraryPlugin('commonjs2').apply(childCompiler);
 
-      new EnableLibraryPlugin('commonjs2').apply(childCompiler);
-
-      EntryOptionPlugin.applyEntryOption(childCompiler, loader.context, {
-        child: {
-          library: {
-            type: 'commonjs2',
-          },
-          import: [loader.resourcePath],
+    EntryOptionPlugin.applyEntryOption(childCompiler, loader.context, {
+      child: {
+        library: {
+          type: 'commonjs2',
         },
-      });
-    } else {
-      // Webpack 4 code. Remove once support is removed
-      const { LibraryTemplatePlugin, SingleEntryPlugin } = require('webpack');
-
-      new LibraryTemplatePlugin(null, 'commonjs2').apply(childCompiler);
-      new SingleEntryPlugin(loader.context, loader.resourcePath).apply(
-        childCompiler,
-      );
-    }
+        import: [loader.resourcePath],
+      },
+    });
 
     new LimitChunkCountPlugin({ maxChunks: 1 }).apply(childCompiler);
     new ExternalsPlugin('commonjs', [
@@ -139,36 +150,52 @@ function compileVanillaSource(
     ]).apply(childCompiler);
 
     let source: string;
+    const moduleAssets: Array<Asset> = [];
 
-    if (compat.isWebpack5) {
-      childCompiler.hooks.compilation.tap(compilerName, (compilation) => {
-        compilation.hooks.processAssets.tap(compilerName, () => {
-          source =
-            compilation.assets[loader.resourcePath] &&
-            (compilation.assets[loader.resourcePath].source() as string);
+    childCompiler.hooks.compilation.tap(compilerName, (compilation) => {
+      compilation.hooks.additionalTreeRuntimeRequirements.tap(
+        compilerName,
+        (chunk, runtimeRequirements) => {
+          // Ensures `__webpack_require__` is declared even when no module needs it,
+          // e.g. a `.css.ts` file with no exports
+          runtimeRequirements.add(RuntimeGlobals.requireScope);
+          compilation.addRuntimeModule(
+            chunk,
+            new ReactRefreshStubRuntimeModule(),
+          );
+        },
+      );
 
-          // Remove all chunk assets
-          compilation.chunks.forEach((chunk) => {
-            chunk.files.forEach((file) => {
-              compilation.deleteAsset(file);
-            });
-          });
-        });
+      compilation.hooks.processAssets.tap(compilerName, () => {
+        const asset = compilation.assets[loader.resourcePath];
+        source = asset && `${reactRefreshGlobalStubs}\n${asset.source()}`;
       });
-    } else {
-      childCompiler.hooks.afterCompile.tap(compilerName, (compilation) => {
-        source =
-          compilation.assets[loader.resourcePath] &&
-          (compilation.assets[loader.resourcePath].source() as string);
 
-        // Remove all chunk assets
-        compilation.chunks.forEach((chunk) => {
-          chunk.files.forEach((file) => {
-            delete compilation.assets[file];
-          });
-        });
-      });
-    }
+      // Runs after every other stage, so assets from plugins inherited from the
+      // parent compiler (e.g. Next.js' `.nft.json` traces) are also removed
+      compilation.hooks.processAssets.tap(
+        { name: compilerName, stage: Infinity },
+        () => {
+          const moduleAssetNames = new Set<string>();
+          for (const module of compilation.modules) {
+            const { assets: emittedFiles, filename } = module.buildInfo ?? {};
+            Object.keys(emittedFiles ?? {}).forEach((name) =>
+              moduleAssetNames.add(name),
+            );
+            if (filename) {
+              moduleAssetNames.add(filename);
+            }
+          }
+
+          for (const asset of compilation.getAssets()) {
+            if (moduleAssetNames.has(asset.name)) {
+              moduleAssets.push(asset);
+            }
+            compilation.deleteAsset(asset.name);
+          }
+        },
+      );
+    });
 
     try {
       childCompiler.runAsChild((err, _entries, compilation) => {
@@ -191,6 +218,7 @@ function compileVanillaSource(
 
         resolve({
           source,
+          moduleAssets,
           fileDependencies: Array.from(compilation.fileDependencies),
           contextDependencies: Array.from(compilation.contextDependencies),
         });
