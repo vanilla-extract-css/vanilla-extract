@@ -1,5 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { NEXT_SERVERS } from '../servers';
+
+import test from './fixture';
 
 const limited = [
   { route: '/features', index: '/' },

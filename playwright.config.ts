@@ -29,14 +29,14 @@ const config: PlaywrightTestConfig = defineConfig({
   snapshotDir: 'tests/e2e/snapshots',
   // put all snapshots in one directory
   // https://playwright.dev/docs/api/class-testconfig#test-config-snapshot-path-template
-  snapshotPathTemplate: '{snapshotDir}/{arg}-{projectName}-{platform}{ext}',
+  snapshotPathTemplate: '{snapshotDir}/{arg}-{projectName}{ext}',
   projects: [
     {
       name: 'Desktop - Chromium',
       grepInvert: /@agnostic/,
       use: {
         browserName: 'chromium',
-        channel: 'chrome',
+        channel: 'chromium',
         viewport: {
           width: 1200,
           height: 1080,
@@ -48,7 +48,7 @@ const config: PlaywrightTestConfig = defineConfig({
       grepInvert: /@agnostic/,
       use: {
         browserName: 'chromium',
-        channel: 'chrome',
+        channel: 'chromium',
         viewport: {
           width: 414,
           height: 896,
@@ -64,7 +64,7 @@ const config: PlaywrightTestConfig = defineConfig({
       snapshotPathTemplate: '{testFileDir}/{testFileName}-snapshots/{arg}{ext}',
       use: {
         browserName: 'chromium',
-        channel: 'chrome',
+        channel: 'chromium',
         viewport: {
           width: 1200,
           height: 1080,

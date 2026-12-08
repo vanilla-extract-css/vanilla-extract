@@ -15,14 +15,14 @@ body, button {
 }",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -40,13 +40,13 @@ body, button {
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -219,7 +219,7 @@ export { shadow };
     "src/styles.css.js",
     "import './../assets/shared.css.ts.vanilla-G_Gyt4-e.css';
 import './../assets/themes.css.ts.vanilla-s9rcEmBH.css';
-import './../assets/styles.css.ts.vanilla-BfisGtko.css';
+import './../assets/styles.css.ts.vanilla-CRYsLjRE.css';
 
 var button = "styles_button__jteyb13 shared_shadow__4dtfen0 styles_iDunno__jteyb12";
 var container = "styles_container__jteyb11";
@@ -400,12 +400,12 @@ export { button, container, opacity };
   [
     "styles.css.ts.vanilla.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -423,13 +423,13 @@ export { button, container, opacity };
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -668,11 +668,11 @@ import { shadow } from './shared.css.js';
 import { vars, altTheme, theme } from './themes.css.js';
 
 setFileScope("src/styles.css.ts", "@fixtures/themed");
-const impact = fontFace({
-  src: 'local("Impact")'
-}, "impact");
-globalFontFace("MyGlobalComicSans", {
-  src: 'local("Comic Sans MS")'
+const anton = fontFace({
+  src: 'url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2")'
+}, "anton");
+globalFontFace("MyGlobalComicNeue", {
+  src: 'url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2")'
 });
 const container = style({
   display: "flex",
@@ -691,7 +691,7 @@ const iDunno = style([{
   position: "relative"
 }], "iDunno");
 const button = style([{
-  fontFamily: impact,
+  fontFamily: anton,
   backgroundColor: fallbackVar(vars.colors.backgroundColor, '"THIS FALLBACK VALUE SHOULD NEVER BE USED"'),
   color: vars.colors.text,
   borderRadius: "9999px",
@@ -705,7 +705,7 @@ const button = style([{
   },
   selectors: {
     [\`\${altTheme} \${theme} \${container} &\`]: {
-      fontFamily: "MyGlobalComicSans",
+      fontFamily: "MyGlobalComicNeue",
       outline: "5px solid red"
     }
   }
@@ -858,7 +858,7 @@ exports[`rollup-plugin > Rollup settings > should build with sourcemaps 1`] = `
     "",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "",
   ],
   [
@@ -923,14 +923,14 @@ body, button {
 }",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -948,13 +948,13 @@ body, button {
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -1035,7 +1035,7 @@ html .styles_opacity_1\\/4__jteyb17 {
     "import { assignInlineVars, setElementVars } from '@vanilla-extract/dynamic';
 import './assets/themes.css.ts.vanilla-s9rcEmBH.css';
 import './assets/shared.css.ts.vanilla-G_Gyt4-e.css';
-import './assets/styles.css.ts.vanilla-BfisGtko.css';
+import './assets/styles.css.ts.vanilla-CRYsLjRE.css';
 
 var altTheme = "themes_altTheme__cvta176";
 var responsiveTheme = "themes_responsiveTheme__cvta17e";
@@ -2019,14 +2019,14 @@ body, button {
 }",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -2044,13 +2044,13 @@ body, button {
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -2216,7 +2216,7 @@ export { shadow };
     "src/styles.css.js",
     "import "./../assets/themes.css.ts.vanilla-s9rcEmBH.css";
 import "./../assets/shared.css.ts.vanilla-G_Gyt4-e.css";
-import "./../assets/styles.css.ts.vanilla-BfisGtko.css";
+import "./../assets/styles.css.ts.vanilla-CRYsLjRE.css";
 // fixtures/themed/src/styles.css.ts
 var button = "styles_button__jteyb13 shared_shadow__4dtfen0 styles_iDunno__jteyb12";
 var container = "styles_container__jteyb11";
@@ -2388,12 +2388,12 @@ export { button, container, opacity };
   [
     "styles.css.ts.vanilla.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -2411,13 +2411,13 @@ export { button, container, opacity };
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -2637,8 +2637,8 @@ import { endFileScope, setFileScope } from "@vanilla-extract/css/fileScope";
 import { createVar, fallbackVar, fontFace, globalFontFace, globalStyle, style, styleVariants } from "@vanilla-extract/css";
 // fixtures/themed/src/styles.css.ts
 setFileScope("src/styles.css.ts", "@fixtures/themed");
-const impact = fontFace({ src: "local(\\"Impact\\")" }, "impact");
-globalFontFace("MyGlobalComicSans", { src: "local(\\"Comic Sans MS\\")" });
+const anton = fontFace({ src: "url(\\"https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2\\") format(\\"woff2\\")" }, "anton");
+globalFontFace("MyGlobalComicNeue", { src: "url(\\"https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2\\") format(\\"woff2\\")" });
 const container = style({
 	display: "flex",
 	flexDirection: "column",
@@ -2649,7 +2649,7 @@ const container = style({
 const iDunno = style([{ zIndex: 1 }, { position: "relative" }], "iDunno");
 const button = style([
 	{
-		fontFamily: impact,
+		fontFamily: anton,
 		backgroundColor: fallbackVar(vars.colors.backgroundColor, "\\"THIS FALLBACK VALUE SHOULD NEVER BE USED\\""),
 		color: vars.colors.text,
 		borderRadius: "9999px",
@@ -2658,7 +2658,7 @@ const button = style([
 			"only screen and (min-width: 1000px)": { padding: vars.space[2] }
 		},
 		selectors: { [\`\${altTheme} \${theme} \${container} &\`]: {
-			fontFamily: "MyGlobalComicSans",
+			fontFamily: "MyGlobalComicNeue",
 			outline: "5px solid red"
 		} }
 	},
@@ -2784,7 +2784,7 @@ exports[`rollup-plugin > should be compatible with rolldown > should build with 
     "",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "",
   ],
   [
@@ -2849,14 +2849,14 @@ body, button {
 }",
   ],
   [
-    "assets/styles.css.ts.vanilla-BfisGtko.css",
+    "assets/styles.css.ts.vanilla-CRYsLjRE.css",
     "@font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -2874,13 +2874,13 @@ body, button {
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(--colors-backgroundColor__cvta171, "THIS FALLBACK VALUE SHOULD NEVER BE USED");
   color: var(--colors-text__cvta172);
   border-radius: 9999px;
 }
 .themes_altTheme__cvta176 .themes_theme__cvta170 .styles_container__jteyb11 .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {
@@ -2961,7 +2961,7 @@ html .styles_opacity_1\\/4__jteyb17 {
     "import { assignInlineVars, setElementVars } from "@vanilla-extract/dynamic";
 import "./assets/themes.css.ts.vanilla-s9rcEmBH.css";
 import "./assets/shared.css.ts.vanilla-G_Gyt4-e.css";
-import "./assets/styles.css.ts.vanilla-BfisGtko.css";
+import "./assets/styles.css.ts.vanilla-CRYsLjRE.css";
 // fixtures/themed/src/themes.css.ts
 var altTheme = "themes_altTheme__cvta176";
 var responsiveTheme = "themes_responsiveTheme__cvta17e";

@@ -70,7 +70,7 @@ jobs:
         run: pnpm test:unit
   playwright:
     name: Playwright tests
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       CI: true
     steps:
@@ -92,7 +92,7 @@ jobs:
         run: pnpm install
 
       - name: Install Browsers
-        run: pnpm playwright install chromium --only-shell
+        run: pnpm playwright install chromium
 
       - name: Build packages
         run: pnpm build

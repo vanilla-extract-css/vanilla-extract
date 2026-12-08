@@ -1,5 +1,7 @@
 import { test as base } from '@playwright/test';
 
+import { usePlatformAgnosticFonts } from './fonts';
+
 type TestFixtures = {
   port: number;
 };
@@ -12,6 +14,10 @@ const test = base.extend<TestFixtures>({
   port: async ({}, use, workerInfo) => {
     const portRange = 100 * workerInfo.workerIndex;
     await use(9000 + portRange + testCounter++);
+  },
+  page: async ({ page }, use) => {
+    await usePlatformAgnosticFonts(page);
+    await use(page);
   },
 });
 
