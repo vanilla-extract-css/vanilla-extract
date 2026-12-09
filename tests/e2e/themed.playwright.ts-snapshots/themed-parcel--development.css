@@ -51,12 +51,14 @@
   }
 }
 @font-face {
-  src: local(Impact);
-  font-family: styles_impact__blj6yb0;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2")
+    format("woff2");
+  font-family: styles_anton__blj6yb0;
 }
 @font-face {
-  src: local(Comic Sans MS);
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2")
+    format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__blj6yb4 {
   syntax: "<number>";
@@ -80,14 +82,14 @@
   );
   color: var(--colors-text__cdwe0v2);
   border-radius: 9999px;
-  font-family: styles_impact__blj6yb0;
+  font-family: styles_anton__blj6yb0;
 }
 .themes_altTheme__cdwe0v6
   .themes_theme__cdwe0v0
   .styles_container__blj6yb1
   .styles_button__blj6yb3 {
   outline: 5px solid red;
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
 }
 body .styles_iDunno__blj6yb2:after {
   content: "I am content";

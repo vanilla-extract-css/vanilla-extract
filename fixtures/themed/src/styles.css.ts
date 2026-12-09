@@ -10,12 +10,13 @@ import {
 import { shadow } from './shared.css';
 import { vars, theme, altTheme } from './themes.css';
 
-const impact = fontFace({
-  src: 'local("Impact")',
+// Playwright intercepts these URLs and serves the files in `./fonts` instead
+const anton = fontFace({
+  src: 'url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2") format("woff2")',
 });
 
-globalFontFace('MyGlobalComicSans', {
-  src: 'local("Comic Sans MS")',
+globalFontFace('MyGlobalComicNeue', {
+  src: 'url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2") format("woff2")',
 });
 
 export const container = style({
@@ -34,7 +35,7 @@ const iDunno = style([{ zIndex: 1 }, { position: 'relative' }]);
 
 export const button = style([
   {
-    fontFamily: impact,
+    fontFamily: anton,
     backgroundColor: fallbackVar(
       vars.colors.backgroundColor,
       '"THIS FALLBACK VALUE SHOULD NEVER BE USED"',
@@ -51,7 +52,7 @@ export const button = style([
     },
     selectors: {
       [`${altTheme} ${theme} ${container} &`]: {
-        fontFamily: 'MyGlobalComicSans',
+        fontFamily: 'MyGlobalComicNeue',
         outline: '5px solid red',
       },
     },
