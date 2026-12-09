@@ -5,7 +5,7 @@ const toExpression = (operator: Operator, ...operands: Array<Operand>) =>
   operands
     .map((o) => `${o}`)
     .join(` ${operator} `)
-    .replace(/calc/g, '');
+    .replace(/(^|[^\w-])calc(?=\()/g, '$1');
 
 const add = (...operands: Array<Operand>) =>
   `calc(${toExpression('+', ...operands)})`;
