@@ -1,3 +1,5 @@
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
 import { addFunctionSerializer } from '../../css/src/functionSerializer';
 import {
@@ -262,6 +264,20 @@ describe('serializeVanillaModule', () => {
 });
 
 describe('processVanillaFile', () => {
+  test('resolves CommonJS imports relative to the source file', async () => {
+    const sourceFile = fileURLToPath(
+      new URL('../style.css.ts', import.meta.url),
+    );
+    const result = await processVanillaFile({
+      source: `exports.packageName = require('./package.json').name;`,
+      filePath: relative(process.cwd(), sourceFile),
+    });
+
+    expect(result).toContain(
+      "export var packageName = '@vanilla-extract/integration';",
+    );
+  });
+
   test('should process vanilla file with correct promise order', async () => {
     vi.useFakeTimers();
 

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import type { FileScope, Adapter } from '@vanilla-extract/css';
 import { transformCss } from '@vanilla-extract/css/transformCss';
 import { removeAdapter, setAdapter } from '@vanilla-extract/css/adapter';
@@ -123,7 +125,12 @@ export async function processVanillaFile({
   const evalResult = evalCode(
     adapterBoundSource,
     filePath,
-    { console, process, __adapter__: cssAdapter },
+    {
+      console,
+      process,
+      require: createRequire(resolve(filePath)),
+      __adapter__: cssAdapter,
+    },
     true,
   ) as Record<string, unknown>;
 
