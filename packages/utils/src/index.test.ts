@@ -53,6 +53,15 @@ describe('utils', () => {
       );
     });
 
+    it('keeps "calc" inside custom property names', () => {
+      expect(
+        calc('var(--calc-gap)').add('1px').toString(),
+      ).toMatchInlineSnapshot(`"calc(var(--calc-gap) + 1px)"`);
+      expect(
+        calc.add('var(--calcWidth)', calc.add('2px', '3px')),
+      ).toMatchInlineSnapshot(`"calc(var(--calcWidth) + (2px + 3px))"`);
+    });
+
     it('bailing early', () => {
       expect(calc('10px').toString()).toMatchInlineSnapshot(`"10px"`);
     });
