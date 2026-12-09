@@ -62,6 +62,18 @@ describe('utils', () => {
       ).toMatchInlineSnapshot(`"calc(var(--calcWidth) + (2px + 3px))"`);
     });
 
+    it('unwraps nested calc after an opening paren or space', () => {
+      expect(
+        calc.add('1px', 'min(calc(2px + 3px), 4px)'),
+      ).toMatchInlineSnapshot(`"calc(1px + min((2px + 3px), 4px))"`);
+      expect(
+        calc.add('var(--calc-gap)', 'calc(2px + 3px)'),
+      ).toMatchInlineSnapshot(`"calc(var(--calc-gap) + (2px + 3px))"`);
+      expect(
+        calc.add('1px', calc.add('2px', calc.add('3px', '4px'))),
+      ).toMatchInlineSnapshot(`"calc(1px + (2px + (3px + 4px)))"`);
+    });
+
     it('bailing early', () => {
       expect(calc('10px').toString()).toMatchInlineSnapshot(`"10px"`);
     });
