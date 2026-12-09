@@ -57,12 +57,14 @@ button {
   line-height: 16px;
 }
 @font-face {
-  src: local("Impact");
-  font-family: "styles_impact__jteyb10";
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2)
+    format("woff2");
+  font-family: "styles_anton__jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2)
+    format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blankVar1__jteyb14 {
   syntax: "<number>";
@@ -80,7 +82,7 @@ button {
   position: relative;
 }
 .styles_button__jteyb13 {
-  font-family: "styles_impact__jteyb10";
+  font-family: "styles_anton__jteyb10";
   background-color: var(
     --colors-backgroundColor__cvta171,
     "THIS FALLBACK VALUE SHOULD NEVER BE USED"
@@ -92,7 +94,7 @@ button {
   .themes_theme__cvta170
   .styles_container__jteyb11
   .styles_button__jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .styles_iDunno__jteyb12:after {

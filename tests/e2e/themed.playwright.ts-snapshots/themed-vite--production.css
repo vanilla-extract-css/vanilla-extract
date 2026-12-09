@@ -57,12 +57,14 @@ button {
   line-height: 16px;
 }
 @font-face {
-  src: local("Impact");
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2")
+    format("woff2");
   font-family: "jteyb10";
 }
 @font-face {
-  src: local("Comic Sans MS");
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2")
+    format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --jteyb14 {
   syntax: "<number>";
@@ -86,7 +88,7 @@ button {
   border-radius: 9999px;
 }
 .cvta176 .cvta170 .jteyb11 .jteyb13 {
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
   outline: 5px solid red;
 }
 body .jteyb12:after {

@@ -51,12 +51,14 @@
   }
 }
 @font-face {
-  src: local(Impact);
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.1/files/anton-latin-400-normal.woff2")
+    format("woff2");
   font-family: blj6yb0;
 }
 @font-face {
-  src: local(Comic Sans MS);
-  font-family: MyGlobalComicSans;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.3.1/files/comic-neue-latin-400-normal.woff2")
+    format("woff2");
+  font-family: MyGlobalComicNeue;
 }
 @property --blj6yb4 {
   syntax: "<number>";
@@ -81,7 +83,7 @@
 }
 .cdwe0v6 .cdwe0v0 .blj6yb1 .blj6yb3 {
   outline: 5px solid red;
-  font-family: MyGlobalComicSans;
+  font-family: MyGlobalComicNeue;
 }
 body .blj6yb2:after {
   content: "I am content";
