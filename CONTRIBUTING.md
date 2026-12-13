@@ -72,15 +72,13 @@ E2E tests are executed using Playwright.
 These tests take screenshots of the fixture apps and compare them to the expected screenshots.
 Additionally, snapshots of the generated CSS stylesheets are taken and compared to the expected snapshots.
 
-Run `pnpm test:playwright` to to run these tests.
-Run `pnpm test:playwright -u` to update snapshots if required.
+Before running these tests for the first time, or after the `@playwright/test` version has been updated, install the Chromium browser with `pnpm exec playwright install chromium`.
+These tests also require the packages to be built with `pnpm build`.
 
-> [!NOTE]
-> These tests are notoriously flaky on local machines.
-> To increase your chances of successfully running these tests try running individual test suites.
-> For example: `pnpm test:playwright tests/e2e/features.playwright.ts`.
-> If you are struggling to run tests locally, try running them in CI on your fork.
-> If screenshot snapshots are failing in your PR, you may need to ask a maintainer to update the expected screenshots on their machine.
+Run `pnpm test:playwright` to run these tests.
+Run `pnpm test:playwright -u` to update snapshots if required.
+Screenshots are shared across platforms, so they can be updated on macOS or Linux.
+To run a single test suite, pass its path, e.g. `pnpm test:playwright tests/e2e/features.playwright.ts`.
 
 ## Linting
 
