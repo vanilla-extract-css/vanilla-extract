@@ -1,0 +1,20 @@
+Different formatting of identifiers (e.g. class names, keyframes, CSS Vars, etc) can be configured by selecting from the following options:
+
+- `short` identifiers are a 7+ character hash. e.g. `hnw5tz3`
+- `debug` identifiers contain human readable prefixes representing the owning filename and a potential rule level debug name. e.g. `myfile_mystyle_hnw5tz3`
+- A custom identifier function takes an object parameter with properties `hash`, `filePath`, `debugId`, and `packageName`, and returns a customized identifier. e.g.
+
+{props.children}
+
+Each integration will set a default value based on the configuration options passed to the bundler.
+
+Custom identifiers should be unique and distinctive, which is easiest to achieve by including the `hash`, e.g. `` ({ filePath, hash }) => `${toDebugName(filePath)}_${hash}` ``.
+
+Class names returned by `style` and other APIs don't include the class selector `.`, e.g. `parent` rather than `.parent`.
+When one is interpolated into a selector, e.g. `` `${parent} [aria-selected="true"]` ``, vanilla-extract adds the `.` afterwards by searching the selector for known class names, including those from imported files.
+If a class name also appears inside other text in the selector, that text is transformed too.
+For example, if a custom identifier function returns `aria` for any style, the selector above becomes the invalid `.parent [.aria-selected="true"]`.
+Identifiers without the `hash`, which also risk not being unique, or very short identifiers are prone to this.
+
+Very short identifiers also save less than they might seem to.
+Compression handles repeated class names well, and every `short` identifier from the same file shares the same hash prefix, so compressed CSS and HTML are typically only a few percent larger than with one or two letter class names.

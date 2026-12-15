@@ -3,6 +3,8 @@ title: esbuild
 parent: integrations
 ---
 
+import Identifiers from './_identifiers.mdx';
+
 # esbuild
 
 A plugin for integrating vanilla-extract with [esbuild](https://esbuild.github.io/).
@@ -96,11 +98,7 @@ require('esbuild')
 
 ### identifiers
 
-Different formatting of identifiers (e.g. class names, keyframes, CSS Vars, etc) can be configured by selecting from the following options:
-
-- `short` identifiers are a 7+ character hash. e.g. `hnw5tz3`
-- `debug` identifiers contain human readable prefixes representing the owning filename and a potential rule level debug name. e.g. `myfile_mystyle_hnw5tz3`
-- A custom identifier function takes an object parameter with properties `hash`, `filePath`, `debugId`, and `packageName`, and returns a customized identifier. e.g.
+<Identifiers components={props.components}>
 
 ```ts
 vanillaExtractPlugin({
@@ -108,7 +106,7 @@ vanillaExtractPlugin({
 });
 ```
 
-Each integration will set a default value based on the configuration options passed to the bundler.
+</Identifiers>
 
 ### esbuildOptions
 
