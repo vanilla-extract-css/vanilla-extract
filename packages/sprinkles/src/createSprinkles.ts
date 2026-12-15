@@ -80,29 +80,43 @@ export const createSprinkles =
       (property) => 'mappings' in sprinklesStyles[property],
     );
 
-    const sprinklesFn = (props: any) => {
-      const classNames = [];
-      const shorthands: any = {};
-      const nonShorthands: any = { ...props };
-      let hasShorthands = false;
+    const hasShorthands = (props: any) => {
+      for (const prop in props) {
+        if (props[prop] != null && sprinklesStyles[prop]?.mappings) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const expandShorthands = (props: any) => {
+      const expandedProps: any = {};
 
       for (const shorthand of shorthandNames) {
         const value = props[shorthand];
         if (value != null) {
-          const sprinkle = sprinklesStyles[shorthand];
-          hasShorthands = true;
-          for (const propMapping of sprinkle.mappings) {
-            shorthands[propMapping] = value;
-            if (nonShorthands[propMapping] == null) {
-              delete nonShorthands[propMapping];
-            }
+          for (const propMapping of sprinklesStyles[shorthand].mappings) {
+            expandedProps[propMapping] = value;
           }
         }
       }
 
-      const finalProps = hasShorthands
-        ? { ...shorthands, ...nonShorthands }
-        : props;
+      for (const prop in props) {
+        // Nullish longhands don't override values provided by shorthands
+        if (props[prop] != null || expandedProps[prop] == null) {
+          expandedProps[prop] = props[prop];
+        }
+      }
+
+      return expandedProps;
+    };
+
+    const sprinklesFn = (props: any) => {
+      const finalProps =
+        shorthandNames.length > 0 && hasShorthands(props)
+          ? expandShorthands(props)
+          : props;
+      let classList = '';
 
       for (const prop in finalProps) {
         const propValue = finalProps[prop];
@@ -119,7 +133,10 @@ export const createSprinkles =
                 throw new Error();
               }
             }
-            classNames.push(sprinkle.values[propValue].defaultClass);
+            classList = appendClass(
+              classList,
+              sprinkle.values[propValue].defaultClass,
+            );
           } else if (Array.isArray(propValue)) {
             for (
               let responsiveIndex = 0;
@@ -139,7 +156,8 @@ export const createSprinkles =
                   }
                 }
 
-                classNames.push(
+                classList = appendClass(
+                  classList,
                   sprinkle.values[responsiveValue].conditions[conditionName],
                 );
               }
@@ -155,7 +173,8 @@ export const createSprinkles =
                     throw new Error();
                   }
                 }
-                classNames.push(
+                classList = appendClass(
+                  classList,
                   sprinkle.values[value].conditions[conditionName],
                 );
               }
@@ -163,111 +182,14 @@ export const createSprinkles =
           }
         } catch (e) {
           if (process.env.NODE_ENV !== 'production') {
-            class SprinklesError extends Error {
-              constructor(message: string) {
-                super(message);
-                this.name = 'SprinklesError';
-              }
-            }
-
-            const invalidPropValue = (
-              prop: string,
-              value: string | number,
-              possibleValues: Array<string | number>,
-            ) => {
-              throw new SprinklesError(
-                `"${prop}" has no value ${format(
-                  value,
-                )}. Possible values are ${Object.keys(possibleValues)
-                  .map(format)
-                  .join(', ')}`,
-              );
-            };
-
-            if (!sprinkle) {
-              throw new SprinklesError(`"${prop}" is not a valid sprinkle`);
-            }
-
-            if (
-              typeof propValue === 'string' ||
-              typeof propValue === 'number'
-            ) {
-              if (!(propValue in sprinkle.values)) {
-                invalidPropValue(prop, propValue, sprinkle.values);
-              }
-              if (!sprinkle.values[propValue].defaultClass) {
-                throw new SprinklesError(
-                  `"${prop}" has no default condition. You must specify which conditions to target explicitly. Possible options are ${Object.keys(
-                    sprinkle.values[propValue].conditions,
-                  )
-                    .map(format)
-                    .join(', ')}`,
-                );
-              }
-            }
-
-            if (typeof propValue === 'object') {
-              if (
-                !(
-                  'conditions' in
-                  sprinkle.values[Object.keys(sprinkle.values)[0]]
-                )
-              ) {
-                throw new SprinklesError(
-                  `"${prop}" is not a conditional property`,
-                );
-              }
-
-              if (Array.isArray(propValue)) {
-                if (!('responsiveArray' in sprinkle)) {
-                  throw new SprinklesError(
-                    `"${prop}" does not support responsive arrays`,
-                  );
-                }
-
-                const breakpointCount = sprinkle.responsiveArray.length;
-                if (breakpointCount < propValue.length) {
-                  throw new SprinklesError(
-                    `"${prop}" only supports up to ${breakpointCount} breakpoints. You passed ${propValue.length}`,
-                  );
-                }
-
-                for (const responsiveValue of propValue) {
-                  if (!sprinkle.values[responsiveValue]) {
-                    invalidPropValue(prop, responsiveValue, sprinkle.values);
-                  }
-                }
-              } else {
-                for (const conditionName in propValue) {
-                  const value = propValue[conditionName];
-
-                  if (value != null) {
-                    if (!sprinkle.values[value]) {
-                      invalidPropValue(prop, value, sprinkle.values);
-                    }
-
-                    if (!sprinkle.values[value].conditions[conditionName]) {
-                      throw new SprinklesError(
-                        `"${prop}" has no condition named ${format(
-                          conditionName,
-                        )}. Possible values are ${Object.keys(
-                          sprinkle.values[value].conditions,
-                        )
-                          .map(format)
-                          .join(', ')}`,
-                      );
-                    }
-                  }
-                }
-              }
-            }
+            throwSprinklesError(prop, propValue, sprinkle);
           }
 
           throw e;
         }
       }
 
-      return composeStyles(classNames.join(' '));
+      return composeStyles(classList);
     };
 
     return Object.assign(sprinklesFn, {
@@ -277,4 +199,105 @@ export const createSprinkles =
 
 function format(v: string | number) {
   return typeof v === 'string' ? `"${v}"` : v;
+}
+
+function appendClass(classList: string, className: string | undefined) {
+  if (!className) {
+    return classList;
+  }
+  return classList ? classList + ' ' + className : className;
+}
+
+/**
+ * Throws a descriptive error if the cause of a failed lookup can be determined
+ */
+function throwSprinklesError(prop: string, propValue: any, sprinkle: any) {
+  class SprinklesError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = 'SprinklesError';
+    }
+  }
+
+  const invalidPropValue = (
+    prop: string,
+    value: string | number,
+    possibleValues: Array<string | number>,
+  ) => {
+    throw new SprinklesError(
+      `"${prop}" has no value ${format(
+        value,
+      )}. Possible values are ${Object.keys(possibleValues)
+        .map(format)
+        .join(', ')}`,
+    );
+  };
+
+  if (!sprinkle) {
+    throw new SprinklesError(`"${prop}" is not a valid sprinkle`);
+  }
+
+  if (typeof propValue === 'string' || typeof propValue === 'number') {
+    if (!(propValue in sprinkle.values)) {
+      invalidPropValue(prop, propValue, sprinkle.values);
+    }
+    if (!sprinkle.values[propValue].defaultClass) {
+      throw new SprinklesError(
+        `"${prop}" has no default condition. You must specify which conditions to target explicitly. Possible options are ${Object.keys(
+          sprinkle.values[propValue].conditions,
+        )
+          .map(format)
+          .join(', ')}`,
+      );
+    }
+  }
+
+  if (typeof propValue === 'object') {
+    if (!('conditions' in sprinkle.values[Object.keys(sprinkle.values)[0]])) {
+      throw new SprinklesError(`"${prop}" is not a conditional property`);
+    }
+
+    if (Array.isArray(propValue)) {
+      if (!('responsiveArray' in sprinkle)) {
+        throw new SprinklesError(
+          `"${prop}" does not support responsive arrays`,
+        );
+      }
+
+      const breakpointCount = sprinkle.responsiveArray.length;
+      if (breakpointCount < propValue.length) {
+        throw new SprinklesError(
+          `"${prop}" only supports up to ${breakpointCount} breakpoints. You passed ${propValue.length}`,
+        );
+      }
+
+      for (const responsiveValue of propValue) {
+        if (!sprinkle.values[responsiveValue]) {
+          invalidPropValue(prop, responsiveValue, sprinkle.values);
+        }
+      }
+    } else {
+      for (const conditionName in propValue) {
+        const value = propValue[conditionName];
+
+        if (value != null) {
+          if (!sprinkle.values[value]) {
+            invalidPropValue(prop, value, sprinkle.values);
+          }
+
+          if (!sprinkle.values[value].conditions[conditionName]) {
+            throw new SprinklesError(
+              `"${prop}" has no condition named ${format(
+                conditionName,
+              )}. Possible values are ${Object.keys(
+                sprinkle.values[value].conditions,
+              )
+                .map(format)
+                .join(', ')}`,
+            );
+          }
+        }
+      }
+    }
+  }
 }

@@ -289,6 +289,33 @@ describe('sprinkles', () => {
       );
     });
 
+    it('should output shorthand classes in config order before other classes', () => {
+      const sprinkles = createSprinkles(
+        propertiesWithShorthands,
+        conditionalProperties,
+      );
+
+      expect(
+        sprinkles({
+          color: 'gray-500',
+          paddingLeft: 'small',
+          paddingY: 'medium',
+          paddingX: 'large',
+        }),
+      ).toMatchInlineSnapshot(
+        `"sprinkles_paddingLeft_small__1kw4bred sprinkles_paddingRight_large__1kw4brei sprinkles_paddingBottom_medium_mobile__1kw4bre14 sprinkles_paddingTop_medium_mobile__1kw4brev sprinkles_color_gray-500__1kw4brea"`,
+      );
+    });
+
+    it('should not mutate props when resolving shorthands', () => {
+      const sprinkles = createSprinkles(propertiesWithPaddingShorthands);
+      const props = { padding: 'large', paddingTop: undefined } as const;
+
+      sprinkles(props);
+
+      expect(props).toStrictEqual({ padding: 'large', paddingTop: undefined });
+    });
+
     it('should provide a static set of properties on the sprinkles function', () => {
       const sprinkles = createSprinkles(
         propertiesWithShorthands,
@@ -320,6 +347,20 @@ describe('sprinkles', () => {
         sprinkles({
           // @ts-expect-error
           paddingLefty: 'small',
+        }),
+      ).toThrowErrorMatchingInlineSnapshot(
+        `[SprinklesError: "paddingLefty" is not a valid sprinkle]`,
+      );
+    });
+
+    it('should handle invalid properties alongside shorthands', () => {
+      const sprinkles = createSprinkles(conditionalProperties);
+
+      expect(() =>
+        sprinkles({
+          paddingY: 'small',
+          // @ts-expect-error
+          paddingLefty: undefined,
         }),
       ).toThrowErrorMatchingInlineSnapshot(
         `[SprinklesError: "paddingLefty" is not a valid sprinkle]`,
