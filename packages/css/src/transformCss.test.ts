@@ -1027,6 +1027,9 @@ describe('transformCss', () => {
                 'parentClass&': {
                   background: 'black',
                 },
+                'circle&': {
+                  background: 'white',
+                },
               },
             },
           },
@@ -1044,6 +1047,9 @@ describe('transformCss', () => {
       }
       .parentClass.testClass {
         background: black;
+      }
+      circle.testClass {
+        background: white;
       }
     `);
   });
@@ -3081,6 +3087,38 @@ describe('transformCss', () => {
       }
       .debugName_hash1d.debugName_hash1d.debugName_hash1 {
         background: orange;
+      }
+    `);
+  });
+
+  it('should not merge a nesting selector with adjacent text into another local classname', () => {
+    expect(
+      transformCss({
+        composedClassLists: [],
+        localClassNames: ['a', 'b', 'ab'],
+        cssObjs: [
+          {
+            type: 'local',
+            selector: 'b',
+            rule: {
+              selectors: {
+                'a&': { color: 'red' },
+              },
+              '@scope': {
+                '(a&)': { color: 'blue' },
+              },
+            },
+          },
+        ],
+      }).join('\n'),
+    ).toMatchInlineSnapshot(`
+      .a.b {
+        color: red;
+      }
+      @scope (.a.b) {
+        .b {
+          color: blue;
+        }
       }
     `);
   });
