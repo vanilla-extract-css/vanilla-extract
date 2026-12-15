@@ -394,7 +394,10 @@ class Stylesheet {
       }
 
       const transformedSelector = this.transformSelector(
-        selector.replace(RegExp('&', 'g'), root.selector),
+        selector.replace(
+          RegExp('&', 'g'),
+          this.transformClassname(root.selector),
+        ),
       );
       validateSelector(transformedSelector, root.selector);
 
@@ -573,8 +576,12 @@ class Stylesheet {
       this.currConditionalRuleset?.addConditionPrecedence(
         parentConditions,
         Object.keys(rules).map((bounds) => {
+          const nestingSelector =
+            root.type === 'local'
+              ? this.transformClassname(root.selector)
+              : root.selector;
           transformedScopeBounds[bounds] = `@scope ${this.transformSelector(
-            bounds.replace(nestingSelectorRegex, root.selector),
+            bounds.replace(nestingSelectorRegex, nestingSelector),
           )}`;
           return transformedScopeBounds[bounds];
         }),
