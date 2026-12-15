@@ -2,4 +2,4 @@
 '@vanilla-extract/css': patch
 ---
 
-Stop adding `px` to numeric `aspectRatio` and `fontSizeAdjust` values
+Add missing unitless properties `aspectRatio`, `fontSizeAdjust`, `hyphenateLimitChars` and `mathDepth`

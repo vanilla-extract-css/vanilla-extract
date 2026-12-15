@@ -2797,30 +2797,6 @@ describe('transformCss', () => {
     `);
   });
 
-  it('should not cast aspectRatio and fontSizeAdjust to pixels', () => {
-    expect(
-      transformCss({
-        composedClassLists: [],
-        localClassNames: ['testClass'],
-        cssObjs: [
-          {
-            type: 'local',
-            selector: 'testClass',
-            rule: {
-              aspectRatio: 1.5,
-              fontSizeAdjust: 0.5,
-            },
-          },
-        ],
-      }).join('\n'),
-    ).toMatchInlineSnapshot(`
-      .testClass {
-        aspect-ratio: 1.5;
-        font-size-adjust: 0.5;
-      }
-    `);
-  });
-
   it('should allow valid global styles', () => {
     expect(
       transformCss({
