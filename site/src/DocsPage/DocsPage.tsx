@@ -85,7 +85,7 @@ const Header = () => (
       background={{ lightMode: 'teal100', darkMode: 'zinc900' }}
       className={styles.headerBg}
     />
-    <a href="/" className={styles.homeLink} title="Back to home">
+    <a href="/" className={styles.homeLink} aria-label="Back to home">
       <Box
         paddingLeft={{ mobile: 'none', tablet: 'xsmall', desktop: 'large' }}
         paddingTop={{ mobile: 'xsmall', tablet: 'small', desktop: 'medium' }}
