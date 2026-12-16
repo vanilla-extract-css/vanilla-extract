@@ -108,7 +108,7 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
 
   childCompiler
     .getCompiledSource(this)
-    .then(async ({ source, dependencies }) => {
+    .then(async ({ source, dependencies, explainError }) => {
       const { name: packageName } = getPackageInfo(this.rootContext);
       const compiledFiles = new Set(dependencies);
 
@@ -180,6 +180,9 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
             return `import ${request}`;
           }
         },
+      }).catch((e) => {
+        explainError(e);
+        throw e;
       });
 
       log('Completed successfully');
