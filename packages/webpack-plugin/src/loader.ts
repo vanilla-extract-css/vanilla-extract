@@ -106,7 +106,7 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
 
   childCompiler
     .getCompiledSource(this)
-    .then(async ({ source }) => {
+    .then(async ({ source, explainError }) => {
       const result = await processVanillaFile({
         source,
         outputCss,
@@ -144,6 +144,9 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
             return `import ${request}`;
           }
         },
+      }).catch((e) => {
+        explainError(e);
+        throw e;
       });
 
       log('Completed successfully');

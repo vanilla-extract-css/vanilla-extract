@@ -16,7 +16,12 @@
     "@vanilla-extract/recipes": "workspace:*",
     "@vanilla-extract/sprinkles": "workspace:*",
     "@vanilla-extract/vite-plugin": "workspace:*",
+    "@vanilla-extract/webpack-plugin": "workspace:*",
+    "css-loader": "^7.1.2",
+    "mini-css-extract-plugin": "^2.9.4",
+    "style-loader": "^2.0.0",
     "vite": "^8.0.0",
-    "vite-tsconfig-paths": "^5.1.4"
+    "vite-tsconfig-paths": "^5.1.4",
+    "webpack": "^5.90.0"
   }
 }

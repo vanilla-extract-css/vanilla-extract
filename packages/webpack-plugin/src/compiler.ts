@@ -1,5 +1,9 @@
 import type { Asset } from 'webpack';
 import type { LoaderContext } from './types';
+import {
+  addStylesheetImportHint,
+  getStylesheetImports,
+} from './stylesheetImports';
 
 // Webpack exposes the `Externals` type which is a union of several types.
 // We likely intended to only accept a subset of these, but chose to use `any`.
@@ -13,6 +17,7 @@ interface CompilationResult {
   moduleAssets: Array<Asset>;
   fileDependencies: Array<string>;
   contextDependencies: Array<string>;
+  explainError: (error: unknown) => void;
 }
 
 const getCompilerName = (resource: string) =>
@@ -34,9 +39,15 @@ export class ChildCompiler {
   async getCompiledSource(loader: LoaderContext): Promise<{
     source: string;
     dependencies: string[];
+    explainError: (error: unknown) => void;
   }> {
-    const { source, moduleAssets, fileDependencies, contextDependencies } =
-      await compileVanillaSource(loader, this.externals);
+    const {
+      source,
+      moduleAssets,
+      fileDependencies,
+      contextDependencies,
+      explainError,
+    } = await compileVanillaSource(loader, this.externals);
 
     // Emitting through the loader attaches these assets to the parent module, so
     // they are restored alongside it from webpack's persistent cache
@@ -56,6 +67,7 @@ export class ChildCompiler {
     return {
       source,
       dependencies: fileDependencies,
+      explainError,
     };
   }
 }
@@ -209,8 +221,17 @@ function compileVanillaSource(
           );
         }
 
+        const explainError = (error: unknown) =>
+          addStylesheetImportHint(error, {
+            rootContext: loader.rootContext,
+            resourcePath: loader.resourcePath,
+            stylesheetImports: getStylesheetImports(compilation),
+          });
+
         if (compilation.errors.length > 0) {
-          return reject(compilation.errors[0]);
+          const [error] = compilation.errors;
+          explainError(error);
+          return reject(error);
         }
         if (!source) {
           return reject(new Error("Didn't get a result from child compiler"));
@@ -221,6 +242,7 @@ function compileVanillaSource(
           moduleAssets,
           fileDependencies: Array.from(compilation.fileDependencies),
           contextDependencies: Array.from(compilation.contextDependencies),
+          explainError,
         });
       });
     } catch (e) {
