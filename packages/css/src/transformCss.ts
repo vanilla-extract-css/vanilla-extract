@@ -296,7 +296,7 @@ class Stylesheet {
         value &&
         (value.includes('"') ||
           value.includes("'") ||
-          /^([A-Za-z-]+\([^]*|[^]*-quote|inherit|initial|none|normal|revert|unset)(\s|$)/.test(
+          /^([A-Za-z-]+\([^]*|[^]*-quote|inherit|initial|none|normal|revert|revert-layer|unset)(\s|$)/.test(
             value,
           ))
           ? value

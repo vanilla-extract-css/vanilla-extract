@@ -854,6 +854,7 @@ describe('transformCss', () => {
                 '._18 &': { content: 'initial' },
                 '._19 &': { content: 'revert' },
                 '._20 &': { content: 'unset' },
+                '._21 &': { content: 'revert-layer' },
               },
             },
           },
@@ -922,6 +923,9 @@ describe('transformCss', () => {
       }
       ._20 .testClass {
         content: unset;
+      }
+      ._21 .testClass {
+        content: revert-layer;
       }
     `);
   });
