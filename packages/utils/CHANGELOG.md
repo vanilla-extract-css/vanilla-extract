@@ -1,5 +1,11 @@
 # @vanilla-extract/css-utils
 
+## 0.1.7
+
+### Patch Changes
+
+- [#1831](https://github.com/vanilla-extract-css/vanilla-extract/pull/1831) [`81ce6a6`](https://github.com/vanilla-extract-css/vanilla-extract/commit/81ce6a6299bf38175fbb76cc47ae13f0c376e035) Thanks [@ofri-peretz](https://github.com/ofri-peretz)! - Fix `calc` corrupting operands that contain the text "calc", such as `var(--calc-gap)`. Only nested `calc(` function wrappers are now unwrapped.
+
 ## 0.1.6
 
 ### Patch Changes
