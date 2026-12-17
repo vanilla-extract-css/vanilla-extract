@@ -1,5 +1,25 @@
 # @vanilla-extract/vite-plugin
 
+## 6.0.0
+
+### Major Changes
+
+- [#1818](https://github.com/vanilla-extract-css/vanilla-extract/pull/1818) [`e6bc070`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e6bc0706a2ed1db1eddacf58fd494c381d5eec92) Thanks [@askoufis](https://github.com/askoufis)! - Drop support for Vite versions below 8
+  
+  **BREAKING CHANGE**: The `vite` peer dependency is now `^8.0.0`.
+  
+  **MIGRATION GUIDE**: Upgrade `vite` to version `8.0.0` or later.
+
+### Patch Changes
+
+- [#1827](https://github.com/vanilla-extract-css/vanilla-extract/pull/1827) [`578277a`](https://github.com/vanilla-extract-css/vanilla-extract/commit/578277a8a8cc8e5e394c025d3adab2f983d6623c) Thanks [@askoufis](https://github.com/askoufis)! - Fix stale CSS being served in SSR dev after editing a `.css.ts` dependency that emits no CSS of its own
+
+- [#1826](https://github.com/vanilla-extract-css/vanilla-extract/pull/1826) [`4cb87c1`](https://github.com/vanilla-extract-css/vanilla-extract/commit/4cb87c1388d136f60e7d87a62ec680f4633355c3) Thanks [@askoufis](https://github.com/askoufis)! - Add hook filters to `transform`, `resolveId` and `load` so Vite (Rolldown) only calls the plugin for vanilla-extract modules
+  
+  This mainly improves production build performance in projects with many modules. Dev server performance is largely unaffected.
+- Updated dependencies [[`cecb575`](https://github.com/vanilla-extract-css/vanilla-extract/commit/cecb575e41cc995abc0b65f097d58e7cbeeabe0d), [`e6bc070`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e6bc0706a2ed1db1eddacf58fd494c381d5eec92)]:
+  - @vanilla-extract/compiler@0.8.0
+
 ## 5.2.6
 
 ### Patch Changes

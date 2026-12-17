@@ -1,5 +1,21 @@
 # @vanilla-extract/compiler
 
+## 0.8.0
+
+### Minor Changes
+
+- [#1818](https://github.com/vanilla-extract-css/vanilla-extract/pull/1818) [`e6bc070`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e6bc0706a2ed1db1eddacf58fd494c381d5eec92) Thanks [@askoufis](https://github.com/askoufis)! - Update `vite` dependency to `^8.0.0` and `vite-node` dependency to `^6.0.0`
+  
+  **BREAKING CHANGE**: The compiler now uses Vite 8 internally. Any Vite plugins or config passed via the `viteConfig`, `vitePlugins` or `viteResolve` options must be compatible with Vite 8.
+  
+  **MIGRATION GUIDE**: Ensure any Vite plugins and config passed to `createCompiler` are compatible with Vite 8.
+
+### Patch Changes
+
+- [#1797](https://github.com/vanilla-extract-css/vanilla-extract/pull/1797) [`cecb575`](https://github.com/vanilla-extract-css/vanilla-extract/commit/cecb575e41cc995abc0b65f097d58e7cbeeabe0d) Thanks [@merlinf14b](https://github.com/merlinf14b)! - Fix the compiler opening an unused WebSocket server on Vite's default HMR port (`24678`) when the parent Vite server runs in middleware mode
+- Updated dependencies [[`ccee6dc`](https://github.com/vanilla-extract-css/vanilla-extract/commit/ccee6dc9f6ef7cf6ed11e8725ea2c6e2b4191798), [`1e176bf`](https://github.com/vanilla-extract-css/vanilla-extract/commit/1e176bf9d1639a12b382f15b251997a105bf4918), [`120d2f4`](https://github.com/vanilla-extract-css/vanilla-extract/commit/120d2f4256d74a6fee880ed2d27140e861a1dc1b)]:
+  - @vanilla-extract/css@1.21.4
+
 ## 0.7.2
 
 ### Patch Changes
