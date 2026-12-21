@@ -26,6 +26,13 @@ type PluginOptions = ConstructorParameters<typeof VanillaExtractPlugin>[0] & {
      * off: never configure turbopack, webpack only
      */
     mode?: 'auto' | 'on' | 'off';
+    /**
+     * Emit one virtual CSS module per generated rule instead of per stylesheet.
+     * Disable to reduce the size of the Turbopack module graph at the cost of
+     * less granular CSS deduplication.
+     * @default true
+     */
+    splitCssPerRule?: boolean;
   };
 };
 
@@ -187,6 +194,8 @@ export const createVanillaExtractPlugin = (
               nextEnv: nextConfig.env ?? null,
               outputCss: pluginOptions.outputCss ?? null,
               identifiers: pluginOptions.identifiers ?? null,
+              unstable_splitCssPerRule:
+                turbopackOptions.splitCssPerRule ?? null,
             } satisfies TurboLoaderOptions,
           },
         ],

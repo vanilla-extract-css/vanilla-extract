@@ -33,6 +33,7 @@ export type TurboLoaderOptions = {
   identifiers: IdentifierOption | null;
   outputCss: boolean | null;
   nextEnv: Record<string, string | undefined> | null;
+  unstable_splitCssPerRule?: boolean | null;
 };
 
 let sharedCompiler: VeCompiler | null = null;
@@ -50,10 +51,12 @@ export const cleanupSharedCompiler = () => {
 const getOrMakeCompiler = async ({
   identifiers,
   nextEnv,
+  splitCssPerRule,
   loaderContext,
 }: {
   identifiers: IdentifierOption;
   nextEnv: Record<string, string | undefined> | null;
+  splitCssPerRule: boolean;
   loaderContext: TurboLoaderContext<TurboLoaderOptions>;
 }): Promise<VeCompiler> => {
   if (sharedCompiler) return sharedCompiler;
@@ -67,7 +70,7 @@ const getOrMakeCompiler = async ({
     root: loaderContext.rootContext,
     identifiers,
     enableFileWatcher: false,
-    unstable_splitCssPerRule: true,
+    unstable_splitCssPerRule: splitCssPerRule,
     cssImportSpecifier: async (_filePath, css) => {
       return `@vanilla-extract/css/vanilla.virtual.css?ve-css=${encodeURIComponent(
         await serializeCss(css),
@@ -207,6 +210,7 @@ export default async function turbopackVanillaExtractLoader(
   const compiler = await getOrMakeCompiler({
     identifiers,
     nextEnv: options.nextEnv,
+    splitCssPerRule: options.unstable_splitCssPerRule ?? true,
     loaderContext: this,
   });
 
