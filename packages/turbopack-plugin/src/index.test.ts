@@ -10,6 +10,41 @@ import turbopackVanillaExtractLoader, {
 
 const testDir = path.join(process.cwd(), 'fixtures/next-16-app-pages-router');
 
+describe('CSS splitting', () => {
+  afterEach(() => {
+    cleanupSharedCompiler();
+  });
+
+  it('emits one CSS import per stylesheet when rule splitting is disabled', async () => {
+    const context: TurboLoaderContext<TurboLoaderOptions> = {
+      rootContext: testDir,
+      resourcePath: path.join(testDir, 'src/app/duplication-test/a.css.ts'),
+      getOptions: () => ({
+        identifiers: 'short',
+        outputCss: true,
+        nextEnv: {},
+        unstable_splitCssPerRule: false,
+      }),
+      getResolve: () => async (_context, request) => request,
+      fs: { readFile: fs.readFile },
+    };
+
+    const source = await turbopackVanillaExtractLoader.call(context);
+    const cssImports = Array.from(
+      source.matchAll(
+        /import '@vanilla-extract\/css\/vanilla\.virtual\.css\?ve-css=([^']+)';/g,
+      ),
+    );
+    expect(cssImports).toHaveLength(1);
+
+    const [, encodedCss] = cssImports[0];
+    const css = await deserializeCss(decodeURIComponent(encodedCss));
+    expect(css).toMatch(
+      /^body {\n  background-color: #0cdbcd;\n}\n\.[\w-]+ {\n  border: 1px solid black;\n}$/,
+    );
+  });
+});
+
 // for CI testing, 10 iterations is fine
 // for local testing, issues can be *very* rare since this is a race condition
 // for most of my testing I used 1000 iterations
