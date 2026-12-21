@@ -1,4 +1,4 @@
-import { box } from 'main.css';
+import { box } from '@styles/main.css';
 
 const root = document.getElementById('root');
 if (!root) {

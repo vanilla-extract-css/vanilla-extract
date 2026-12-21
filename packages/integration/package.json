@@ -16,7 +16,6 @@
   "license": "MIT",
   "dependencies": {
     "@babel/core": "^7.23.9",
-    "@babel/plugin-syntax-typescript": "^7.23.3",
     "@vanilla-extract/babel-plugin-debug-ids": "workspace:^",
     "@vanilla-extract/css": "workspace:^",
     "dedent": "^1.5.3",

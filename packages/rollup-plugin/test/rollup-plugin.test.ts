@@ -94,7 +94,7 @@ describe('rollup-plugin', () => {
         extract: { name: 'app.css', sourcemap: true },
         rollup: {
           input: { app: path.join(cwd, 'src/index.ts') },
-          external: ['clsx', 'react', 'react/jsx-runtime', 'react-dom'],
+          external: ['clsx', 'react', 'react/jsx-runtime'],
           output: {
             assetFileNames: '[name][extname]',
             format: 'esm',
@@ -299,7 +299,7 @@ describe('rollup-plugin', () => {
         extract: { name: 'app.css', sourcemap: true },
         rollup: {
           input: { app: path.join(cwd, 'src/index.ts') },
-          external: ['clsx', 'react', 'react/jsx-runtime', 'react-dom'],
+          external: ['clsx', 'react', 'react/jsx-runtime'],
           output: {
             assetFileNames: '[name][extname]',
             format: 'esm',

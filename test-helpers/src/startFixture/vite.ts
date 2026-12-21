@@ -1,31 +1,11 @@
 import path from 'path';
-import http from 'http';
 
 import type { InlineConfig } from 'vite';
-import handler from 'serve-handler';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import inspect from 'vite-plugin-inspect';
 
 import type { TestServer } from './types';
 import { createOutputDir } from './outputDir';
-
-export const serveAssets = ({ port, dir }: { port: number; dir: string }) =>
-  new Promise<() => Promise<void>>((resolve) => {
-    const server = http.createServer((request, response) => {
-      return handler(request, response, {
-        public: dir,
-      });
-    });
-
-    server.listen(port, () => {
-      resolve(
-        () =>
-          new Promise<void>((closeRes) => {
-            server.close(() => closeRes());
-          }),
-      );
-    });
-  });
 
 export interface ViteFixtureOptions {
   type: 'vite';
@@ -55,7 +35,7 @@ export const startViteFixture = async (
     },
   };
 
-  const { createServer, build } = await import('vite');
+  const { createServer, build, preview } = await import('vite');
 
   if (mode === 'development') {
     const server = await createServer(config);
@@ -75,26 +55,40 @@ export const startViteFixture = async (
     fixtureName,
     'vite-production',
   );
-  const result = await build({
-    ...config,
-    build: { ...config.build, outDir: outputDir },
-  });
-  const closeServer = await serveAssets({ port, dir: outputDir });
 
-  if (!('output' in result)) {
-    throw new Error('Unexpected build output');
+  try {
+    const result = await build({
+      ...config,
+      build: { ...config.build, outDir: outputDir },
+    });
+
+    if (!('output' in result)) {
+      throw new Error('Unexpected build output');
+    }
+
+    const stylesheet = result.output.find((asset) =>
+      asset.name?.endsWith('.css'),
+    )?.fileName;
+    const server = await preview({
+      configFile: false,
+      root,
+      logLevel: config.logLevel,
+      appType: 'mpa',
+      build: { outDir: outputDir },
+      preview: { port, strictPort: true },
+    });
+
+    return {
+      type: 'vite',
+      url: `http://localhost:${port}`,
+      stylesheet,
+      close: async () => {
+        await server.close();
+        await removeOutputDir();
+      },
+    };
+  } catch (error) {
+    await removeOutputDir();
+    throw error;
   }
-
-  const { fileName: stylesheet } =
-    result.output.find((asset) => asset.name?.endsWith('.css')) || {};
-
-  return {
-    type: 'vite',
-    url: `http://localhost:${port}`,
-    stylesheet,
-    close: async () => {
-      await closeServer();
-      await removeOutputDir();
-    },
-  };
 };

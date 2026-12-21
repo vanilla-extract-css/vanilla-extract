@@ -4,7 +4,6 @@ import { createLogger } from 'vite';
 import { afterAll, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { createCompiler } from '@vanilla-extract/compiler';
 import { normalizePath } from '@vanilla-extract/integration';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 expect.addSnapshotSerializer({
   test: (val) => typeof val === 'string',
@@ -61,7 +60,9 @@ describe('compiler', () => {
     }),
     tsconfigPaths: createCompiler({
       root: __dirname,
-      vitePlugins: [tsconfigPaths()],
+      viteConfig: {
+        resolve: { tsconfigPaths: true },
+      },
     }),
     basePath: createCompiler({
       root: __dirname,
@@ -515,7 +516,7 @@ describe('compiler', () => {
     `);
   });
 
-  test('vite-tsconfig-paths', async () => {
+  test('resolves imports using Vite tsconfig paths', async () => {
     const compiler = compilers.tsconfigPaths;
 
     const cssPath = path.join(

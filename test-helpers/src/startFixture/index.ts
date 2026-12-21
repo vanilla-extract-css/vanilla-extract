@@ -11,7 +11,8 @@ import type { TestServer } from './types';
 export * from './types';
 
 type SharedOptions = {
-  basePort: number;
+  basePort?: number;
+  hot?: WebpackFixtureOptions['hot'];
 };
 
 type FixtureOptions = SharedOptions &

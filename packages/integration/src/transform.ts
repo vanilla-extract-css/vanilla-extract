@@ -1,7 +1,5 @@
 import * as babel from '@babel/core';
 import vanillaBabelPlugin from '@vanilla-extract/babel-plugin-debug-ids';
-// @ts-expect-error
-import typescriptSyntax from '@babel/plugin-syntax-typescript';
 
 import { addFileScope } from './addFileScope';
 import type { IdentifierOption } from './types';
@@ -14,6 +12,19 @@ interface TransformParams {
   identOption: IdentifierOption;
   globalAdapterIdentifier?: string;
 }
+
+const getBabelOptions = (
+  filePath: string,
+  rootPath: string,
+): babel.TransformOptions => ({
+  filename: filePath,
+  cwd: rootPath,
+  plugins: [vanillaBabelPlugin],
+  parserOpts: { plugins: ['typescript'] },
+  configFile: false,
+  babelrc: false,
+});
+
 export const transformSync = ({
   source,
   filePath,
@@ -24,13 +35,10 @@ export const transformSync = ({
   let code = source;
 
   if (identOption === 'debug') {
-    const result = babel.transformSync(source, {
-      filename: filePath,
-      cwd: rootPath,
-      plugins: [vanillaBabelPlugin, typescriptSyntax],
-      configFile: false,
-      babelrc: false,
-    });
+    const result = babel.transformSync(
+      source,
+      getBabelOptions(filePath, rootPath),
+    );
 
     if (!result || result.code == null) {
       throw new Error('Error adding debug IDs');
@@ -58,13 +66,10 @@ export const transform = async ({
   let code = source;
 
   if (identOption === 'debug') {
-    const result = await babel.transformAsync(source, {
-      filename: filePath,
-      cwd: rootPath,
-      plugins: [vanillaBabelPlugin, typescriptSyntax],
-      configFile: false,
-      babelrc: false,
-    });
+    const result = await babel.transformAsync(
+      source,
+      getBabelOptions(filePath, rootPath),
+    );
 
     if (!result || result.code == null) {
       throw new Error('Error adding debug IDs');
