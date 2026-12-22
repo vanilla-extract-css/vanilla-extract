@@ -1,7 +1,4 @@
 import { style } from '@vanilla-extract/css';
+import { reset } from '@styles/reset';
 
-export const box = style({
-  boxSizing: 'border-box',
-  margin: 0,
-  padding: 0,
-});
+export const box = style(reset);

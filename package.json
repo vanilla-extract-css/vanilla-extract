@@ -40,7 +40,6 @@
     "@playwright/test": "^1.65.2",
     "@preconstruct/cli": "^2.8.2",
     "@types/node": "^22.15.3",
-    "@vanilla-extract/vite-plugin": "workspace:*",
     "jsdom": "^29.0.0",
     "oxlint": "^1.55.0",
     "prettier": "^3.8.1",

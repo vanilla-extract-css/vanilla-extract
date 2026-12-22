@@ -19,7 +19,6 @@
     "@fixtures/unused-modules": "workspace:*",
     "@parcel/config-default": "^2.15.0",
     "@parcel/core": "^2.15.0",
-    "@types/webpack-dev-server": "^3.11.1",
     "@vanilla-extract/esbuild-plugin": "workspace:*",
     "@vanilla-extract/esbuild-plugin-next": "workspace:*",
     "@vanilla-extract/parcel-transformer": "workspace:*",
@@ -27,25 +26,18 @@
     "@vanilla-extract/webpack-plugin": "workspace:*",
     "babel-loader": "^10.0.0",
     "css-loader": "^7.1.2",
-    "cssnano": "^5.1.15",
     "cssnano-preset-lite": "^2.1.3",
     "esbuild": "~0.28.0",
     "html-webpack-plugin": "^5.3.1",
     "mini-css-extract-plugin": "^2.9.4",
-    "minimist": "^1.2.5",
     "portfinder": "^1.0.28",
     "postcss": "^8.4.32",
     "prettier": "^3.8.1",
-    "serve-handler": "^6.1.3",
     "style-loader": "^2.0.0",
     "vite": "^8.0.0",
     "vite-plugin-inspect": "^11.3.0",
     "webpack": "^5.90.0",
     "webpack-dev-server": "^5.2.2",
     "webpack-merge": "^6.0.1"
-  },
-  "devDependencies": {
-    "@types/minimist": "^1",
-    "@types/serve-handler": "^6"
   }
 }
