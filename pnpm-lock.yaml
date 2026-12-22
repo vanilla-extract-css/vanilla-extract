@@ -701,6 +701,9 @@ importers:
 
   packages/vite-plugin:
     dependencies:
+      '@rolldown/pluginutils':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@vanilla-extract/compiler':
         specifier: workspace:^
         version: link:../compiler

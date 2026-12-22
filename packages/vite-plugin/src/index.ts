@@ -1,3 +1,4 @@
+import { makeIdFiltersToMatchWithQuery } from '@rolldown/pluginutils';
 import type {
   Plugin,
   ResolvedConfig,
@@ -20,15 +21,32 @@ import { getAbsoluteId } from './ids';
 
 const PLUGIN_NAMESPACE = 'vite-plugin-vanilla-extract';
 const virtualExtCss = '.vanilla.css';
-
-const isVirtualId = (id: string) => id.endsWith(virtualExtCss);
-const virtualIdHookFilter = { id: /\.vanilla\.css(?:\?|$)/ };
-const cssFileHookFilter = {
-  id: /\.css\.(?:js|cjs|mjs|jsx|ts|tsx)(?:\?|$)/,
+const virtualCssQuery = 'vanilla-extract';
+const virtualIdHookFilter = {
+  id: makeIdFiltersToMatchWithQuery(/\.vanilla\.css$/),
 };
-const fileIdToVirtualId = (id: string) => `${id}${virtualExtCss}`;
-const virtualIdToFileId = (virtualId: string) =>
-  virtualId.slice(0, -virtualExtCss.length);
+const cssFileHookFilter = {
+  id: makeIdFiltersToMatchWithQuery(cssFileFilter),
+};
+
+// Keep a filesystem path for CSS URL resolution, but require our own query
+// marker so an on-disk stylesheet with the same suffix isn't treated as virtual.
+const getVirtualCssPath = (id: string) => {
+  const queryStart = id.indexOf('?');
+  if (queryStart === -1) return;
+
+  const filePath = id.slice(0, queryStart);
+  if (!filePath.endsWith(virtualExtCss)) return;
+
+  const query = new URLSearchParams(id.slice(queryStart));
+  if (query.get(virtualCssQuery) === '') return filePath;
+};
+
+const fileIdToVirtualPath = (id: string) => `${id}${virtualExtCss}`;
+const fileIdToVirtualId = (id: string) =>
+  `${fileIdToVirtualPath(id)}?${virtualCssQuery}`;
+const virtualPathToFileId = (virtualPath: string) =>
+  virtualPath.slice(0, -virtualExtCss.length);
 
 const isPluginObject = (plugin: PluginOption): plugin is Plugin =>
   typeof plugin === 'object' && plugin !== null && 'name' in plugin;
@@ -100,12 +118,15 @@ export function vanillaExtractPlugin({
 
     for (const mod of importerChain) {
       if (mod.id && cssFileFilter.test(mod.id)) {
+        // Vite indexes modules by file path without query parameters.
         const virtualModules = moduleGraph.getModulesByFile(
-          fileIdToVirtualId(mod.id),
+          fileIdToVirtualPath(mod.id),
         );
 
         for (const virtualModule of virtualModules ?? []) {
-          moduleGraph.invalidateModule(virtualModule, seen, timestamp, true);
+          if (virtualModule.id && getVirtualCssPath(virtualModule.id)) {
+            moduleGraph.invalidateModule(virtualModule, seen, timestamp, true);
+          }
         }
       } else if (mod.id) {
         // `mod` is from the compiler's internal Vite server, so look up the
@@ -190,14 +211,14 @@ export function vanillaExtractPlugin({
    * in the compiler so plugins don't have to catch thrown cache misses or call
    * `processVanillaFile` themselves.
    */
-  const ensureCssForVirtualId = async (absoluteVirtualId: string) => {
+  const ensureCssForVirtualPath = async (absoluteVirtualPath: string) => {
     await ensureCompiler();
 
     if (!compiler) {
       return null;
     }
 
-    const fileId = virtualIdToFileId(absoluteVirtualId);
+    const fileId = virtualPathToFileId(absoluteVirtualPath);
 
     // Always process first (cheap: the compiler short-circuits on its own
     // invalidation timestamp check) so we never serve stale CSS. Reading the
@@ -373,36 +394,34 @@ export function vanillaExtractPlugin({
       resolveId: {
         filter: virtualIdHookFilter,
         async handler(source) {
-          const [validId, query] = source.split('?');
+          const virtualPath = getVirtualCssPath(source);
+          if (!virtualPath) return;
 
-          if (!isVirtualId(validId)) return;
-
-          const absoluteId = getAbsoluteId({
-            filePath: validId,
+          const absolutePath = getAbsoluteId({
+            filePath: virtualPath,
             root: config.root,
           });
 
-          const css = await ensureCssForVirtualId(absoluteId);
+          const css = await ensureCssForVirtualPath(absolutePath);
 
           if (css) {
-            // Keep the original query string for HMR.
-            return absoluteId + (query ? `?${query}` : '');
+            // Preserve the marker along with any Vite query parameters.
+            return absolutePath + source.slice(virtualPath.length);
           }
         },
       },
       load: {
         filter: virtualIdHookFilter,
         async handler(id) {
-          const [validId] = id.split('?');
+          const virtualPath = getVirtualCssPath(id);
+          if (!virtualPath) return;
 
-          if (!isVirtualId(validId)) return;
-
-          const absoluteId = getAbsoluteId({
-            filePath: validId,
+          const absolutePath = getAbsoluteId({
+            filePath: virtualPath,
             root: config.root,
           });
 
-          const css = await ensureCssForVirtualId(absoluteId);
+          const css = await ensureCssForVirtualPath(absolutePath);
 
           if (css) {
             return css;

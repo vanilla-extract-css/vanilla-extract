@@ -34,7 +34,7 @@ afterAll(async () => {
 
 test('serves fresh virtual CSS after a CSS-less dependency changes (SSR)', async () => {
   const parent = normalizePath(path.join(fixtureRoot, 'src/styles.css.ts'));
-  const virtualId = `${parent}.vanilla.css`;
+  const virtualId = `${parent}.vanilla.css?vanilla-extract`;
 
   await server.ssrLoadModule(parent);
   const first = await server.transformRequest(virtualId);
