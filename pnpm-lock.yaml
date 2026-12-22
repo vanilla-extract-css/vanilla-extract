@@ -986,9 +986,15 @@ importers:
       '@vanilla-extract/vite-plugin':
         specifier: workspace:*
         version: link:../packages/vite-plugin
+      '@vanilla-extract/webpack-plugin':
+        specifier: workspace:*
+        version: link:../packages/webpack-plugin
       vite:
         specifier: ^8.0.0
         version: 8.3.5(@types/node@22.15.3)(esbuild@0.28.0)(terser@5.44.1)(tsx@4.21.0)(yaml@2.9.1)
+      webpack:
+        specifier: ^5.90.0
+        version: 5.104.0(@swc/core@1.15.8)(esbuild@0.28.0)(webpack-cli@6.0.1)
 
 packages:
 

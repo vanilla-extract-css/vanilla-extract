@@ -16,6 +16,8 @@
     "@vanilla-extract/recipes": "workspace:*",
     "@vanilla-extract/sprinkles": "workspace:*",
     "@vanilla-extract/vite-plugin": "workspace:*",
-    "vite": "^8.0.0"
+    "@vanilla-extract/webpack-plugin": "workspace:*",
+    "vite": "^8.0.0",
+    "webpack": "^5.90.0"
   }
 }

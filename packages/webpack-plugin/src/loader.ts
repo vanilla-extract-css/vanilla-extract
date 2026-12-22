@@ -122,9 +122,18 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
                 source: serializedCss,
               },
             )}`;
+            // `fileName` is relative to the root context, but webpack resolves `../` paths
+            // against the importing module's directory. Without an absolute path, the same
+            // file can have multiple virtual paths, causing unstable module IDs that break HMR.
+            // Other paths are used by webpack as-is, so they're already stable. Making them
+            // absolute would change which of the consumer's webpack rules they match.
+            // https://github.com/vanilla-extract-css/vanilla-extract/issues/746
+            const virtualFilePath = fileName.startsWith('../')
+              ? path.resolve(this.rootContext, fileName)
+              : fileName;
             const request = stringifyRequest(
               this,
-              `${fileName}!=!${virtualResourceLoader}!${virtualFileLoaderExtractionFile}`,
+              `${virtualFilePath}!=!${virtualResourceLoader}!${virtualFileLoaderExtractionFile}`,
             );
             return `import ${request}`;
           } else {
