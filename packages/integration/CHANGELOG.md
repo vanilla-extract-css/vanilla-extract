@@ -1,5 +1,13 @@
 # @vanilla-extract/integration
 
+## 8.0.12
+
+### Patch Changes
+
+- [#1842](https://github.com/vanilla-extract-css/vanilla-extract/pull/1842) [`39e031b`](https://github.com/vanilla-extract-css/vanilla-extract/commit/39e031badc6037a7e8d63cdc15218732e30b676a) Thanks [@askoufis](https://github.com/askoufis)! - Remove the `@babel/plugin-syntax-typescript` dependency by configuring Babel's TypeScript parser directly. TypeScript parsing and debug ID generation are unchanged.
+- Updated dependencies [[`ccee6dc`](https://github.com/vanilla-extract-css/vanilla-extract/commit/ccee6dc9f6ef7cf6ed11e8725ea2c6e2b4191798), [`1e176bf`](https://github.com/vanilla-extract-css/vanilla-extract/commit/1e176bf9d1639a12b382f15b251997a105bf4918), [`120d2f4`](https://github.com/vanilla-extract-css/vanilla-extract/commit/120d2f4256d74a6fee880ed2d27140e861a1dc1b)]:
+  - @vanilla-extract/css@1.21.4
+
 ## 8.0.11
 
 ### Patch Changes

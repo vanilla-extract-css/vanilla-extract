@@ -1,5 +1,41 @@
 # @vanilla-extract/next-plugin
 
+## 3.0.0
+
+### Major Changes
+
+- [#1815](https://github.com/vanilla-extract-css/vanilla-extract/pull/1815) [`cb1f150`](https://github.com/vanilla-extract-css/vanilla-extract/commit/cb1f150b823f9a321b6fb517862c94e0fcbf04d3) Thanks [@askoufis](https://github.com/askoufis)! - Drop support for Next.js versions below 16
+  
+  **BREAKING CHANGE**: The minimum supported version of `next` is now `^16.0.0`. The `semver` dependency has been removed, and `unstable_turbopack.mode` `'auto'` now always enables Turbopack config since Next.js version detection is no longer required. Please note that turbopack support is still experimental.
+  
+  **MIGRATION GUIDE**: Upgrade to Next.js 16 or later.
+
+### Minor Changes
+
+- [#1840](https://github.com/vanilla-extract-css/vanilla-extract/pull/1840) [`554f67f`](https://github.com/vanilla-extract-css/vanilla-extract/commit/554f67f0f0552eb8f16621a48b712b0737d109d2) Thanks [@askoufis](https://github.com/askoufis)! - Add `unstable_turbopack.splitCssPerRule` to `@vanilla-extract/next-plugin`.
+  
+  Omit it or set it to `true` to keep the previous behavior: one virtual CSS module per rule. Set it to `false` to emit one module per stylesheet, which can speed up compilation and reduce memory use but may [duplicate rules and change the cascade](https://vanilla-extract.style/documentation/integrations/next/#turbopack-css-splitting).
+  
+  ```ts
+  // next.config.ts
+  import { createVanillaExtractPlugin } from '@vanilla-extract/next-plugin';
+  
+  const withVanillaExtract = createVanillaExtractPlugin({
+    unstable_turbopack: {
+      mode: 'auto',
+      splitCssPerRule: false
+    }
+  });
+  
+  export default withVanillaExtract({});
+  ```
+
+### Patch Changes
+
+- Updated dependencies [[`cb1f150`](https://github.com/vanilla-extract-css/vanilla-extract/commit/cb1f150b823f9a321b6fb517862c94e0fcbf04d3), [`1d9ffc3`](https://github.com/vanilla-extract-css/vanilla-extract/commit/1d9ffc325752ef2d96dac4a377166b4f9881cdeb), [`e434526`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e434526b1e932727a7eb49dea67fa2d90cd37989), [`e690192`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e69019273a807f1c4a4656b7928536b62054598a), [`554f67f`](https://github.com/vanilla-extract-css/vanilla-extract/commit/554f67f0f0552eb8f16621a48b712b0737d109d2), [`93fb621`](https://github.com/vanilla-extract-css/vanilla-extract/commit/93fb6215de0f7402c3c9cd15af017312aa1e5ef0), [`38e5b8a`](https://github.com/vanilla-extract-css/vanilla-extract/commit/38e5b8a905c80d4e0ef7e8b6dff8cf36b23216d2), [`f8f6ea0`](https://github.com/vanilla-extract-css/vanilla-extract/commit/f8f6ea077d652798450cb3d5e2acfdf52a9e6ef0), [`995d1e8`](https://github.com/vanilla-extract-css/vanilla-extract/commit/995d1e8150e0d8ed73ca711751dcae7ab9939dce), [`e58425e`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e58425e200a6111672e0149f0e93923971bb608d), [`7ddc353`](https://github.com/vanilla-extract-css/vanilla-extract/commit/7ddc353f2b79cfd60f153a442f2000d6922608df)]:
+  - @vanilla-extract/turbopack-plugin@1.0.0
+  - @vanilla-extract/webpack-plugin@3.0.0
+
 ## 2.5.2
 
 ### Patch Changes

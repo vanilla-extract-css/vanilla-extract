@@ -1,5 +1,50 @@
 # @vanilla-extract/webpack-plugin
 
+## 3.0.0
+
+### Major Changes
+
+- [#1817](https://github.com/vanilla-extract-css/vanilla-extract/pull/1817) [`1d9ffc3`](https://github.com/vanilla-extract-css/vanilla-extract/commit/1d9ffc325752ef2d96dac4a377166b4f9881cdeb) Thanks [@askoufis](https://github.com/askoufis)! - Drop support for webpack 4. The `peerDependencies` range for `webpack` is now `^5.78.0`, as the plugin now uses the native `this.getOptions()` and `this.utils.contextify()` loader context APIs instead of the `loader-utils` dependency, which has been removed. Webpack `5.78.0` also [fixes a bug](https://github.com/webpack/webpack/pull/16477) that would otherwise break `style-loader` when styles are written in ES module `.css.js` or `.css.mjs` files.
+  
+  **BREAKING CHANGE**: Projects using `@vanilla-extract/webpack-plugin` must upgrade to webpack `5.78.0` or later.
+
+- [#1846](https://github.com/vanilla-extract-css/vanilla-extract/pull/1846) [`38e5b8a`](https://github.com/vanilla-extract-css/vanilla-extract/commit/38e5b8a905c80d4e0ef7e8b6dff8cf36b23216d2) Thanks [@askoufis](https://github.com/askoufis)! - Keep CSS generated from your `.css.ts` files out of webpack's vendors chunk
+  
+  Previously, generated CSS pointed to a file inside `@vanilla-extract/webpack-plugin`, so `optimization.splitChunks` could move it to a vendors chunk. This broke HMR when using `style-loader`, and could cause your styles to load before other CSS that they were meant to override. Generated CSS now points to the `.css.ts` file that it came from, so it stays with the code that imports it. CSS generated from files in `node_modules` is unaffected.
+  
+  **BREAKING CHANGE**:
+  
+  CSS generated from your own `.css.ts` files may move from a vendors chunk to the chunk of the code that imports it. CSS loaders also now receive the path of the `.css.ts` file as their `resourcePath`.
+  
+  **MIGRATION GUIDE**:
+  
+  - If you worked around this issue with custom `splitChunks.cacheGroups`, they can likely be removed. Keep them if you use `style-loader` and rebuild precompiled packages while your dev server is running, as their CSS can still end up in a vendors chunk. Cache groups that match the path of `@vanilla-extract/webpack-plugin` will no longer match CSS generated from your own `.css.ts` files.
+  - `postcss-loader` and tools that use `browserslist` now search for their configuration starting from the directory of the `.css.ts` file, the same as they do for regular CSS files. In a monorepo, this may result in a different configuration being used. To use the same PostCSS config for all files, set [`postcssOptions.config`](https://github.com/webpack/postcss-loader#config) to its path.
+
+### Patch Changes
+
+- [#1823](https://github.com/vanilla-extract-css/vanilla-extract/pull/1823) [`e434526`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e434526b1e932727a7eb49dea67fa2d90cd37989) Thanks [@askoufis](https://github.com/askoufis)! - Make `webpack` an optional peer dependency
+  
+  This fixes an unmet peer dependency warning when using `@vanilla-extract/next-plugin`, as Next.js bundles its own copy of webpack.
+
+- [#1822](https://github.com/vanilla-extract-css/vanilla-extract/pull/1822) [`93fb621`](https://github.com/vanilla-extract-css/vanilla-extract/commit/93fb6215de0f7402c3c9cd15af017312aa1e5ef0) Thanks [@askoufis](https://github.com/askoufis)! - Fix assets emitted while compiling `.css.ts` files (e.g. fonts imported via `asset/resource`) being missing from builds restored from webpack's persistent cache
+  
+  Fixes an issue which caused `RealContentHashPlugin: "unexpected caching problem"` and `Conflict: Multiple assets emit different content to the same filename` errors in Next.js builds (e.g. for `middleware-manifest.json` or `../child.js.nft.json`)
+
+- [#1847](https://github.com/vanilla-extract-css/vanilla-extract/pull/1847) [`f8f6ea0`](https://github.com/vanilla-extract-css/vanilla-extract/commit/f8f6ea077d652798450cb3d5e2acfdf52a9e6ef0) Thanks [@askoufis](https://github.com/askoufis)! - Fix webpack's native CSS and TypeScript support being disabled by the plugin
+  
+  See the [webpack integration docs](https://vanilla-extract.style/documentation/integrations/webpack/#native-css) for how to use vanilla-extract with native CSS.
+
+- [#1824](https://github.com/vanilla-extract-css/vanilla-extract/pull/1824) [`995d1e8`](https://github.com/vanilla-extract-css/vanilla-extract/commit/995d1e8150e0d8ed73ca711751dcae7ab9939dce) Thanks [@askoufis](https://github.com/askoufis)! - Fix `$RefreshReg$ is not defined` and `Cannot read properties of undefined (reading 'register')` errors in development when React Refresh is enabled (e.g. Next.js or `@pmmmwh/react-refresh-webpack-plugin`) and a `.css.ts` file imports a module with PascalCase exports
+
+- [#1845](https://github.com/vanilla-extract-css/vanilla-extract/pull/1845) [`e58425e`](https://github.com/vanilla-extract-css/vanilla-extract/commit/e58425e200a6111672e0149f0e93923971bb608d) Thanks [@askoufis](https://github.com/askoufis)! - Fix styles disappearing during HMR when a `.css.ts` file outside of the webpack `context` (e.g. in another package of a monorepo) is imported from multiple directories
+
+- [#1849](https://github.com/vanilla-extract-css/vanilla-extract/pull/1849) [`7ddc353`](https://github.com/vanilla-extract-css/vanilla-extract/commit/7ddc353f2b79cfd60f153a442f2000d6922608df) Thanks [@askoufis](https://github.com/askoufis)! - Add a hint to errors from `.css.ts` files that import a stylesheet in their dependency graph
+  
+  These errors are usually unrelated messages such as `ReferenceError: document is not defined` or `No template for dependency: CssDependency`, e.g. when a `.css.ts` file in a Next.js app imports a library whose built output imports its own CSS. The hint lists the stylesheets and the files that import them.
+- Updated dependencies [[`39e031b`](https://github.com/vanilla-extract-css/vanilla-extract/commit/39e031badc6037a7e8d63cdc15218732e30b676a)]:
+  - @vanilla-extract/integration@8.0.12
+
 ## 2.3.27
 
 ### Patch Changes
