@@ -29,6 +29,6 @@
   },
   "devDependencies": {
     "next": "^16.0.0",
-    "webpack": "^5.90.0"
+    "webpack": "^5.109.0"
   }
 }
