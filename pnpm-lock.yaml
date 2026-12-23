@@ -989,6 +989,15 @@ importers:
       '@vanilla-extract/webpack-plugin':
         specifier: workspace:*
         version: link:../packages/webpack-plugin
+      css-loader:
+        specifier: ^7.1.2
+        version: 7.1.2(webpack@5.104.0)
+      mini-css-extract-plugin:
+        specifier: ^2.9.4
+        version: 2.9.4(webpack@5.104.0)
+      style-loader:
+        specifier: ^2.0.0
+        version: 2.0.0(webpack@5.104.0)
       vite:
         specifier: ^8.0.0
         version: 8.3.5(@types/node@22.15.3)(esbuild@0.28.0)(terser@5.44.1)(tsx@4.21.0)(yaml@2.9.1)
