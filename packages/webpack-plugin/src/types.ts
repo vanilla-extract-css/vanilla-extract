@@ -9,6 +9,7 @@ export interface LoaderContext<OptionsType = unknown> {
   utils: WebpackLoaderContext<OptionsType>['utils'];
   addDependency: (filePath: string) => void;
   addContextDependency: (filePath: string) => void;
+  addMissingDependency: (filePath: string) => void;
   cacheable: (value: boolean) => void;
   target: string;
   resourcePath: string;

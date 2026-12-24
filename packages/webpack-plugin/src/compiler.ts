@@ -18,6 +18,7 @@ interface CompilationResult {
   moduleAssets: Array<Asset>;
   fileDependencies: Array<string>;
   contextDependencies: Array<string>;
+  missingDependencies: Array<string>;
   explainError: (error: unknown) => void;
 }
 
@@ -47,6 +48,7 @@ export class ChildCompiler {
       moduleAssets,
       fileDependencies,
       contextDependencies,
+      missingDependencies,
       explainError,
     } = await compileVanillaSource(loader, this.externals);
 
@@ -63,6 +65,10 @@ export class ChildCompiler {
     });
     contextDependencies.forEach((dep) => {
       loader.addContextDependency(dep);
+    });
+    // Paths that were tried but don't exist. Creating one can change what an import resolves to.
+    missingDependencies.forEach((dep) => {
+      loader.addMissingDependency(dep);
     });
 
     return {
@@ -253,6 +259,7 @@ function compileVanillaSource(
           moduleAssets,
           fileDependencies: Array.from(compilation.fileDependencies),
           contextDependencies: Array.from(compilation.contextDependencies),
+          missingDependencies: Array.from(compilation.missingDependencies),
           explainError,
         });
       });
