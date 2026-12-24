@@ -67,12 +67,34 @@ export type SprinklesFn<Args extends ReadonlyArray<SprinklesProperties>> = ((
   props: SprinkleProps<Args>,
 ) => string) & { properties: Set<keyof SprinkleProps<Args>> };
 
+class SprinklesError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SprinklesError';
+  }
+}
+
 export const createSprinkles =
   <Args extends ReadonlyArray<SprinklesProperties>>(
     composeStyles: (classList: string) => string,
   ) =>
   (...args: Args): SprinklesFn<Args> => {
-    const sprinklesStyles = Object.assign({}, ...args.map((a) => a.styles));
+    const sprinklesStyles: any = {};
+    for (const arg of args) {
+      for (const property in arg.styles) {
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          Object.prototype.hasOwnProperty.call(sprinklesStyles, property) &&
+          sprinklesStyles[property] !== arg.styles[property]
+        ) {
+          throw new SprinklesError(
+            `Duplicate property definition "${property}" passed to createSprinkles`,
+          );
+        }
+
+        sprinklesStyles[property] = arg.styles[property];
+      }
+    }
     const sprinklesKeys = Object.keys(sprinklesStyles) as Array<
       keyof SprinkleProps<Args>
     >;
@@ -163,13 +185,6 @@ export const createSprinkles =
           }
         } catch (e) {
           if (process.env.NODE_ENV !== 'production') {
-            class SprinklesError extends Error {
-              constructor(message: string) {
-                super(message);
-                this.name = 'SprinklesError';
-              }
-            }
-
             const invalidPropValue = (
               prop: string,
               value: string | number,

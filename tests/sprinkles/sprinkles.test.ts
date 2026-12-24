@@ -439,6 +439,14 @@ describe('sprinkles', () => {
         `[SprinklesError: "paddingTop" has no condition named "ultraWide". Possible values are "mobile", "tablet", "desktop"]`,
       );
     });
+
+    it('should throw when multiple collections define the same property', () => {
+      expect(() =>
+        createSprinkles(basicProperties, propertiesWithShorthands),
+      ).toThrowErrorMatchingInlineSnapshot(
+        `[SprinklesError: Duplicate property definition "color" passed to createSprinkles]`,
+      );
+    });
   });
 
   describe('createNormalizeValueFn', () => {
