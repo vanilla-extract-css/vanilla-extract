@@ -16,7 +16,6 @@ function markCSSFilesAsSideEffects(compiler: Compiler) {
   compiler.hooks.normalModuleFactory.tap(pluginName, (nmf) => {
     nmf.hooks.createModule.tap(
       pluginName,
-      // @ts-expect-error CreateData is typed as 'object'...
       (createData: {
         matchResource?: string;
         settings: { sideEffects?: boolean };
@@ -79,8 +78,15 @@ export abstract class AbstractVanillaExtractPlugin {
   ): void {
     markCSSFilesAsSideEffects(compiler);
 
+    const { test } = this;
+
     compiler.options.module?.rules.splice(0, 0, {
-      test: this.test,
+      // Webpack assumes that a regex containing `\.css` or `\.ts` handles all of those files, and
+      // disables its native support for them. Using a function avoids this.
+      test:
+        test instanceof RegExp
+          ? (filePath: string) => test.test(filePath)
+          : test,
       use: [
         {
           loader: require.resolve('../loader'),

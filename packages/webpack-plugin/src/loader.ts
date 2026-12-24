@@ -31,6 +31,8 @@ const virtualNextFileLoaderExtractionFile = path.join(
   'vanilla.virtual.css',
 );
 
+const nodeModulesPathRegex = /[\\/]node_modules[\\/]/;
+
 interface LoaderOptions {
   outputCss: boolean;
   identifiers?: IdentifierOption;
@@ -106,13 +108,16 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
 
   childCompiler
     .getCompiledSource(this)
-    .then(async ({ source }) => {
+    .then(async ({ source, dependencies, explainError }) => {
+      const { name: packageName } = getPackageInfo(this.rootContext);
+      const compiledFiles = new Set(dependencies);
+
       const result = await processVanillaFile({
         source,
         outputCss,
         filePath: this.resourcePath,
         identOption: defaultIdentifierOption(this.mode, identifiers),
-        serializeVirtualCssPath: async ({ fileName, source }) => {
+        serializeVirtualCssPath: async ({ fileName, fileScope, source }) => {
           const serializedCss = await serializeCss(source);
 
           if (virtualLoader === 'virtualFileLoader') {
@@ -122,9 +127,40 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
                 source: serializedCss,
               },
             )}`;
+            // `fileName` is relative to the root context, but webpack resolves `../` paths
+            // against the importing module's directory. Without an absolute path, the same
+            // file can have multiple virtual paths, causing unstable module IDs that break HMR.
+            // Other paths are used by webpack as-is, so they're already stable. Making them
+            // absolute would change which of the consumer's webpack rules they match.
+            // https://github.com/vanilla-extract-css/vanilla-extract/issues/746
+            const virtualFilePath = fileName.startsWith('../')
+              ? path.resolve(this.rootContext, fileName)
+              : fileName;
+
+            // `virtualFileLoader` ignores the content of its resource, but webpack uses the
+            // resource's path to decide which chunk the CSS belongs to. Pointing to the source
+            // file keeps the CSS with the code that owns it, rather than in a vendors chunk
+            // because this plugin is in `node_modules`.
+            const sourceFilePath = path.resolve(
+              this.rootContext,
+              fileScope.filePath,
+            );
+            const canUseSourceFile =
+              // The file scopes of precompiled libraries are relative to the library's root, so
+              // their source file can't be located and may not exist
+              fileScope.packageName === packageName &&
+              compiledFiles.has(sourceFilePath) &&
+              // CSS from `node_modules` already belongs in a vendors chunk. Using its source file
+              // would only cause tools to use the library's configuration instead of the app's, e.g.
+              // `browserslist` from the library's `package.json`.
+              !nodeModulesPathRegex.test(sourceFilePath);
+            const virtualResource = canUseSourceFile
+              ? sourceFilePath
+              : virtualFileLoaderExtractionFile;
+
             const request = stringifyRequest(
               this,
-              `${fileName}!=!${virtualResourceLoader}!${virtualFileLoaderExtractionFile}`,
+              `${virtualFilePath}!=!${virtualResourceLoader}!${virtualResource}`,
             );
             return `import ${request}`;
           } else {
@@ -144,6 +180,9 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
             return `import ${request}`;
           }
         },
+      }).catch((e) => {
+        explainError(e);
+        throw e;
       });
 
       log('Completed successfully');
