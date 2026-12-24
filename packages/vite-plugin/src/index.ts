@@ -249,6 +249,12 @@ export function vanillaExtractPlugin({
       config(_userConfig, _configEnv) {
         configEnv = _configEnv;
 
+        // Only `transform` mode evaluates `.css.ts` files at runtime. Avoid setting externals in
+        // other modes, as some SSR environments (e.g. Cloudflare Workers) don't support them.
+        if (unstable_mode !== 'transform') {
+          return;
+        }
+
         return {
           ssr: {
             external: [
