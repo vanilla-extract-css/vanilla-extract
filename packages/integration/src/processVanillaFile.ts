@@ -7,6 +7,7 @@ import dedent from 'dedent';
 
 import { hash } from './hash';
 import { serializeCss } from './serialize';
+import { cachedCssTransform, type CssCache } from './cssCache';
 import type { IdentifierOption } from './types';
 
 const originalNodeEnv = process.env.NODE_ENV;
@@ -63,6 +64,7 @@ interface ProcessVanillaFileOptions {
     fileScope: FileScope;
     source: string;
   }) => string | Promise<string>;
+  cssCache?: CssCache;
 }
 export async function processVanillaFile({
   source,
@@ -70,6 +72,7 @@ export async function processVanillaFile({
   outputCss = true,
   identOption = process.env.NODE_ENV === 'production' ? 'short' : 'debug',
   serializeVirtualCssPath,
+  cssCache,
 }: ProcessVanillaFileOptions): Promise<string> {
   type Css = Parameters<Adapter['appendCss']>[0];
   type Composition = Parameters<Adapter['registerComposition']>[0];
@@ -133,13 +136,27 @@ export async function processVanillaFile({
 
   for (const [serialisedFileScope, fileScopeCss] of cssByFileScope) {
     const fileScope = parseFileScope(serialisedFileScope);
-    setAdapter(cssAdapter);
-    const css = transformCss({
-      localClassNames: Array.from(localClassNames),
-      composedClassLists,
-      cssObjs: fileScopeCss,
-    }).join('\n');
-    removeAdapter();
+    const { css, usedCompositions: fileScopeUsedCompositions } =
+      cachedCssTransform(cssCache, serialisedFileScope, fileScopeCss, () => {
+        const usedCompositions = new Set<string>();
+        setAdapter({
+          ...cssAdapter,
+          markCompositionUsed: (identifier) => {
+            usedCompositions.add(identifier);
+          },
+        });
+        const css = transformCss({
+          localClassNames: Array.from(localClassNames),
+          composedClassLists,
+          cssObjs: fileScopeCss,
+        }).join('\n');
+        removeAdapter();
+
+        return { css, usedCompositions };
+      });
+    fileScopeUsedCompositions.forEach((identifier) => {
+      usedCompositions.add(identifier);
+    });
 
     const fileName = `${fileScope.filePath}.vanilla.css`;
 

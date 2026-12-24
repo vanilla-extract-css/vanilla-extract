@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { addFunctionSerializer } from '../../css/src/functionSerializer';
+import { createCssCache, type CssCache } from './cssCache';
 import {
   processVanillaFile,
   serializeVanillaModule,
@@ -315,5 +316,75 @@ describe('processVanillaFile', () => {
     `);
 
     vi.useRealTimers();
+  });
+});
+
+describe('processVanillaFile with a CSS cache', () => {
+  const processFile = async (
+    name: string,
+    sharedSource: string,
+    cssCache?: CssCache,
+  ) => {
+    const cssByFileName: Record<string, string> = {};
+
+    const result = await processVanillaFile({
+      source: `
+        const { setFileScope, endFileScope } = require('@vanilla-extract/css/fileScope');
+        const { style } = require('@vanilla-extract/css');
+        setFileScope('shared.css.ts', 'test');
+        ${sharedSource}
+        endFileScope();
+        setFileScope('${name}.css.ts', 'test');
+        exports.${name} = style({ color: '${name}' });
+        endFileScope();
+      `,
+      filePath: require.resolve('@fixtures/sprinkles'),
+      identOption: 'debug',
+      cssCache,
+      serializeVirtualCssPath: ({ fileName, source }) => {
+        cssByFileName[fileName] = source;
+        return `import '${fileName}';`;
+      },
+    });
+
+    return { result, cssByFileName };
+  };
+
+  const sharedSource = `
+    const base = style({ margin: 0 });
+    const usedInSelector = style([base]);
+    exports.usedInSelector = usedInSelector;
+    exports.child = style({ selectors: { [usedInSelector + ' &']: { color: 'red' } } });
+  `;
+
+  test('reuses the CSS of a shared file without changing any output', async () => {
+    const cssCache = createCssCache();
+
+    const red = await processFile('red', sharedSource, cssCache);
+    const cachedShared = cssCache.get('shared.css.ts$$$test');
+    const blue = await processFile('blue', sharedSource, cssCache);
+
+    expect(cachedShared).toBeDefined();
+    expect(cssCache.get('shared.css.ts$$$test')).toBe(cachedShared);
+
+    // `usedInSelector` has no styles of its own, so its identifier is only kept if the cache
+    // remembers that a selector uses it
+    expect(red).toEqual(await processFile('red', sharedSource));
+    expect(blue).toEqual(await processFile('blue', sharedSource));
+  });
+
+  test('transforms a shared file again when its styles change', async () => {
+    const cssCache = createCssCache();
+    const before = `style({ color: undefined, margin: 0 });`;
+    const after = `style({ margin: 0 });`;
+
+    await processFile('red', before, cssCache);
+
+    expect(await processFile('red', after, cssCache)).toEqual(
+      await processFile('red', after),
+    );
+    expect(await processFile('red', before)).not.toEqual(
+      await processFile('red', after),
+    );
   });
 });

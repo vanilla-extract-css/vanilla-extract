@@ -1,6 +1,8 @@
 import {
+  createCssCache,
   cssFileFilter,
   type IdentifierOption,
+  type CssCache,
 } from '@vanilla-extract/integration';
 import type { Compiler, RuleSetRule } from 'webpack';
 
@@ -50,6 +52,7 @@ export abstract class AbstractVanillaExtractPlugin {
   outputCss: boolean;
   allowRuntime: boolean;
   childCompiler: ChildCompiler;
+  cssCache: CssCache;
   identifiers?: IdentifierOption;
 
   constructor(options: PluginOptions = {}) {
@@ -69,6 +72,7 @@ export abstract class AbstractVanillaExtractPlugin {
     this.outputCss = outputCss;
     this.allowRuntime = allowRuntime ?? false;
     this.childCompiler = new ChildCompiler(externals);
+    this.cssCache = createCssCache();
     this.identifiers = identifiers;
   }
 
@@ -93,6 +97,7 @@ export abstract class AbstractVanillaExtractPlugin {
           options: {
             outputCss: this.outputCss,
             childCompiler: this.childCompiler,
+            cssCache: this.cssCache,
             identifiers: this.identifiers,
             virtualLoader: virtualLoader,
           },

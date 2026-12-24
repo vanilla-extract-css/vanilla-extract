@@ -5,6 +5,7 @@ import {
   processVanillaFile,
   serializeCss,
   transform,
+  type CssCache,
 } from '@vanilla-extract/integration';
 
 import type { LoaderContext } from './types';
@@ -40,6 +41,7 @@ interface LoaderOptions {
 
 interface InternalLoaderOptions extends LoaderOptions {
   childCompiler: ChildCompiler;
+  cssCache: CssCache;
   virtualLoader: 'virtualFileLoader' | 'virtualNextFileLoader';
 }
 
@@ -83,7 +85,7 @@ export default function (
 }
 
 export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
-  const { childCompiler, outputCss, identifiers, virtualLoader } =
+  const { childCompiler, cssCache, outputCss, identifiers, virtualLoader } =
     this.getOptions();
 
   const log = debug(
@@ -115,6 +117,7 @@ export function pitch(this: LoaderContext<InternalLoaderOptions>): void {
       const result = await processVanillaFile({
         source,
         outputCss,
+        cssCache,
         filePath: this.resourcePath,
         identOption: defaultIdentifierOption(this.mode, identifiers),
         serializeVirtualCssPath: async ({ fileName, fileScope, source }) => {

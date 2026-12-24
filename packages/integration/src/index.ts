@@ -4,6 +4,7 @@ export {
   stringifyFileScope,
   serializeVanillaModule,
 } from './processVanillaFile';
+export { createCssCache, type CssCache } from './cssCache';
 export { getSourceFromVirtualCssFile } from './virtualFile';
 export { getPackageInfo, type PackageInfo } from './packageInfo';
 export {
