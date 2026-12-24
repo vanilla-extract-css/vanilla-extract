@@ -7,6 +7,7 @@ import {
 import type { Compiler, RuleSetRule } from 'webpack';
 
 import { ChildCompiler } from './compiler';
+import { createSourceCache, type SourceCache } from './sourceCache';
 
 import { createRequire } from 'node:module';
 
@@ -53,6 +54,7 @@ export abstract class AbstractVanillaExtractPlugin {
   allowRuntime: boolean;
   childCompiler: ChildCompiler;
   cssCache: CssCache;
+  sourceCache: SourceCache;
   identifiers?: IdentifierOption;
 
   constructor(options: PluginOptions = {}) {
@@ -73,6 +75,7 @@ export abstract class AbstractVanillaExtractPlugin {
     this.allowRuntime = allowRuntime ?? false;
     this.childCompiler = new ChildCompiler(externals);
     this.cssCache = createCssCache();
+    this.sourceCache = createSourceCache();
     this.identifiers = identifiers;
   }
 
@@ -98,6 +101,7 @@ export abstract class AbstractVanillaExtractPlugin {
             outputCss: this.outputCss,
             childCompiler: this.childCompiler,
             cssCache: this.cssCache,
+            sourceCache: this.sourceCache,
             identifiers: this.identifiers,
             virtualLoader: virtualLoader,
           },

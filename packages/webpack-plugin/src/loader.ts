@@ -4,13 +4,13 @@ import {
   type IdentifierOption,
   processVanillaFile,
   serializeCss,
-  transform,
   type CssCache,
 } from '@vanilla-extract/integration';
 
 import type { LoaderContext } from './types';
 import { debug, formatResourcePath } from './logger';
 import { ChildCompiler } from './compiler';
+import { cachedSourceTransform, type SourceCache } from './sourceCache';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -42,6 +42,7 @@ interface LoaderOptions {
 interface InternalLoaderOptions extends LoaderOptions {
   childCompiler: ChildCompiler;
   cssCache: CssCache;
+  sourceCache: SourceCache;
   virtualLoader: 'virtualFileLoader' | 'virtualNextFileLoader';
 }
 
@@ -63,13 +64,13 @@ export default function (
   this: LoaderContext<InternalLoaderOptions>,
   source: string,
 ): void {
-  const { identifiers } = this.getOptions();
+  const { identifiers, sourceCache } = this.getOptions();
 
   const { name } = getPackageInfo(this.rootContext);
 
   const callback = this.async();
 
-  transform({
+  cachedSourceTransform(sourceCache, {
     source,
     filePath: this.resourcePath,
     rootPath: this.rootContext,
