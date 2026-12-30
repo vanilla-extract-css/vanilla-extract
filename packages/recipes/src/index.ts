@@ -1,4 +1,3 @@
-import { addRecipe } from '@vanilla-extract/css/recipe';
 import { style, styleVariants } from '@vanilla-extract/css';
 
 import { createRuntimeFn } from './createRuntimeFn';
@@ -62,10 +61,5 @@ export function recipe<Variants extends VariantGroups>(
     compoundVariants: compounds,
   };
 
-  return addRecipe(createRuntimeFn(config), {
-    importPath: '@vanilla-extract/recipes/createRuntimeFn',
-    importName: 'createRuntimeFn',
-    // @ts-expect-error
-    args: [config],
-  });
+  return createRuntimeFn(config);
 }

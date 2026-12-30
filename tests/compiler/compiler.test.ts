@@ -1,3 +1,4 @@
+import fs from 'fs';
 import net from 'net';
 import path from 'path';
 import { createLogger } from 'vite';
@@ -474,6 +475,33 @@ describe('compiler', () => {
       .recipeClassNames_basic_spaceWithDefault_large__129pj252.recipeClassNames_basic_rounded_true__129pj257 .recipeClassNames_recipeWithReferences_first_true__129pj259 {
         color: white;
       }
+    `);
+  });
+
+  test('re-processing compiled recipe modules', async () => {
+    const compiler = compilers.default;
+
+    const cssPath = path.join(
+      __dirname,
+      'fixtures/recipes/recipeClassNames.css.ts',
+    );
+    const firstPass = await compiler.processVanillaFile(cssPath, {
+      outputCss: false,
+    });
+
+    const tmpDir = fs.mkdtempSync(path.join(__dirname, '.tmp-recipe-'));
+    const compiledPath = path.join(tmpDir, 'compiledRecipe.css.mjs');
+    fs.writeFileSync(compiledPath, firstPass.source);
+    onTestFinished(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+    const secondPass = await compiler.processVanillaFile(compiledPath, {
+      outputCss: false,
+    });
+
+    expect(secondPass.source).toBe(firstPass.source);
+    expect(secondPass.source).toMatchInlineSnapshot(`
+      import { createRuntimeFn as _7a468 } from '@vanilla-extract/recipes/createRuntimeFn';
+      export var recipeWithReferences = _7a468({defaultClassName:'recipeClassNames_recipeWithReferences__129pj258',variantClassNames:{first:{true:'recipeClassNames_recipeWithReferences_first_true__129pj259'}},defaultVariants:{},compoundVariants:[]});
     `);
   });
 

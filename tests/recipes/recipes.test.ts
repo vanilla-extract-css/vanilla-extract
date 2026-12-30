@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { addFunctionSerializer } from '@vanilla-extract/css/functionSerializer';
+import { createRuntimeFn } from '@vanilla-extract/recipes/createRuntimeFn';
 import {
   basic,
   empty,
@@ -146,5 +148,26 @@ describe('recipes', () => {
         "recipes_basic_rounded_true__niwegb7",
       ]
     `);
+  });
+
+  it('should allow its output to be re-annotated', () => {
+    const runtimeFn = createRuntimeFn({
+      defaultClassName: 'base',
+      variantClassNames: {},
+      defaultVariants: {},
+      compoundVariants: [],
+    });
+
+    const serializer = {
+      importPath: 'runtime',
+      importName: 'createRuntimeFn',
+      args: [],
+    };
+
+    addFunctionSerializer(runtimeFn, serializer);
+
+    expect(
+      Object.getOwnPropertyDescriptor(runtimeFn, '__recipe__')?.value,
+    ).toEqual(serializer);
   });
 });

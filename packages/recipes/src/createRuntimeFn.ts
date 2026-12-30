@@ -78,5 +78,16 @@ export const createRuntimeFn = <Variants extends VariantGroups>(
     },
   };
 
+  // Kept configurable so callers can re-annotate the returned function.
+  Object.defineProperty(runtimeFn, '__recipe__', {
+    value: {
+      importPath: '@vanilla-extract/recipes/createRuntimeFn',
+      importName: 'createRuntimeFn',
+      args: [config],
+    },
+    writable: false,
+    configurable: true,
+  });
+
   return runtimeFn;
 };
